@@ -1,0 +1,3296 @@
+const FLOW_NODES = [
+  {
+    id: "01",
+    stage: "LTO",
+    title: "线索进入",
+    subtitle: "Lead In",
+    icon: "✦",
+    intro: "客户从展会、老客户介绍、WhatsApp、邮件、官网、拜访、越南市场开发等渠道进入。",
+    output: "线索来源清楚，客户基本信息可记录。",
+  },
+  {
+    id: "02",
+    stage: "LTO",
+    title: "客户识别",
+    subtitle: "Customer Identify",
+    icon: "客",
+    intro: "判断客户类型和价值：品牌客户、贸易商、成衣厂、买手办、现货客户或项目型客户。",
+    output: "判断客户是否值得重点投入。",
+  },
+  {
+    id: "03",
+    stage: "LTO",
+    title: "需求确认",
+    subtitle: "Requirement Clarify",
+    icon: "需",
+    intro: "确认用途、成分、克重、幅宽、手感、功能、颜色、数量、价格带、交期和测试标准。",
+    output: "客户需求被清晰定义，减少后续反复。",
+  },
+  {
+    id: "04",
+    stage: "LTO",
+    title: "产品推荐",
+    subtitle: "Product Proposal",
+    icon: "品",
+    intro: "根据客户需求推荐现货、开发款、替代款和趋势款，让客户快速看到合适方向。",
+    output: "形成推荐方案和样品方向。",
+  },
+  {
+    id: "05",
+    stage: "LTO",
+    title: "报价",
+    subtitle: "Quotation",
+    icon: "价",
+    intro: "确认成本、MOQ、MCQ、交期、贸易条款、付款方式、毛利和报价策略。",
+    output: "输出可谈判、可执行、有利润的报价。",
+  },
+  {
+    id: "06",
+    stage: "LTO",
+    title: "样品推进",
+    subtitle: "Sample Follow-up",
+    icon: "样",
+    intro: "包括找样、寄样、打样、改样、测试、TDS整理和客户确认。",
+    output: "客户拿到正确样品，并推进到确认结果。",
+  },
+  {
+    id: "07",
+    stage: "LTO",
+    title: "订单确认",
+    subtitle: "Order Confirm",
+    icon: "单",
+    intro: "客户确认价格、数量、颜色、交期、付款方式和贸易条款，形成PO、PI或合同。",
+    output: "订单正式关闭，进入内部执行。",
+  },
+  {
+    id: "08",
+    stage: "OTC",
+    title: "订单交接",
+    subtitle: "Order Handover",
+    icon: "接",
+    intro: "把销售阶段的信息转成内部可生产、可跟进、可检验的订单资料。",
+    output: "内部生产和跟进资料完整，减少漏项。",
+  },
+  {
+    id: "09",
+    stage: "OTC",
+    title: "生产跟进",
+    subtitle: "Production Follow-up",
+    icon: "产",
+    intro: "跟进坯布、染色、后整、测试、包装、入仓和交期推进。",
+    output: "订单按计划往前走，异常能被及时暴露。",
+  },
+  {
+    id: "10",
+    stage: "OTC",
+    title: "品质确认",
+    subtitle: "Quality Check",
+    icon: "质",
+    intro: "前置确认客户质量标准，跟进过程质量、成品检验和测试报告。",
+    output: "判断货能否安全出，降低客诉风险。",
+  },
+  {
+    id: "11",
+    stage: "OTC",
+    title: "出货交付",
+    subtitle: "Delivery",
+    icon: "船",
+    intro: "包括订舱、装箱、报关、单证、提单、发票、装箱单和客户收货确认。",
+    output: "货顺利交付给客户，单证同步完成。",
+  },
+  {
+    id: "12",
+    stage: "OTC",
+    title: "收款",
+    subtitle: "Collection",
+    icon: "款",
+    intro: "跟进定金、尾款、账期、LC、OA、付款提醒和应收账款。",
+    output: "资金按节点回收，风险可控。",
+  },
+  {
+    id: "13",
+    stage: "RTR",
+    title: "售后处理",
+    subtitle: "After-sales",
+    icon: "后",
+    intro: "处理客户反馈、质量投诉、短溢装、交期问题、单证问题和补货需求。",
+    output: "客户问题有记录、有责任、有闭环。",
+  },
+  {
+    id: "14",
+    stage: "RTR",
+    title: "复盘与复购",
+    subtitle: "Review & Reorder",
+    icon: "复",
+    intro: "复盘客户、订单、产品、价格、质量和供应链表现，推动下一单和客户升级。",
+    output: "经验沉淀，并形成二次开发机会。",
+  },
+];
+
+const STAGE_META = {
+  LTO: {
+    name: "LTO · 线索到订单",
+    desc: "销售主线：把客户机会推进成有效订单。",
+    badge: "01-07",
+  },
+  OTC: {
+    name: "OTC · 订单到收款",
+    desc: "交付主线：把订单稳定执行、交付并回款。",
+    badge: "08-12",
+  },
+  RTR: {
+    name: "RTR · 复盘到复购",
+    desc: "增长主线：处理问题、沉淀经验、推动复购。",
+    badge: "13-14",
+  },
+};
+
+const LTO_LEVEL2 = [
+  {
+    parentId: "01",
+    goal: "把外部客户触点转化为可追踪、可判断、可入池的线索记录。",
+    input: "客户触点 / 询盘 / 名片 / WhatsApp / 邮件 / 展会资料",
+    output: "有效线索进入客户池",
+    deliverable: "线索录入记录 / 入池判断结果 / 客户池记录",
+    control: {
+      name: "有效线索入池判断",
+      question: "这条外部客户触点，是否可以作为有效线索进入客户池？",
+      gate: [
+        "有明确客户来源",
+        "有基本联系方式",
+        "有客户名称 / 公司 / 个人身份中的至少一项",
+        "已完成重复线索检查",
+        "已完成客户归属检查",
+        "有初步需求或沟通背景记录",
+      ],
+      fail: [
+        "信息缺失 → 补充线索信息",
+        "重复线索 → 合并到已有客户记录",
+        "归属不清 → 进入归属确认",
+        "无效信息 → 不进入客户池，仅做留档",
+      ],
+      execution: "01.3 重复与归属判断",
+      fields: [
+        "线索来源",
+        "联系方式",
+        "客户名称 / 公司 / 个人身份",
+        "初步需求 / 沟通背景",
+        "重复检查结果",
+        "归属检查结果",
+        "处理结果",
+      ],
+      states: ["新线索", "可入池", "待补充", "重复线索", "无效线索", "已入池"],
+    },
+    template: {
+      name: "线索录入记录 / 客户池记录",
+      purpose: "把外部客户触点转化为可追踪、可判断、可入池的线索记录。",
+      sections: [
+        {
+          title: "线索来源信息",
+          fields: ["线索编号", "线索来源", "来源渠道", "进入日期", "进入方式", "来源活动 / 展会 / 市场开发项目"],
+        },
+        {
+          title: "客户基础信息",
+          fields: ["客户名称", "公司名称", "国家 / 区域", "联系人姓名", "联系方式", "WhatsApp / 邮箱 / 电话", "客户官网 / 社媒链接"],
+        },
+        {
+          title: "初步需求信息",
+          fields: ["客户初始询盘内容", "初步产品需求", "目标品类", "目标市场", "预计数量", "目标价格 / 价格带", "预计下单时间", "附件 / 图片 / 样品信息"],
+        },
+        {
+          title: "线索检查信息",
+          fields: ["是否重复线索", "重复客户 / 重复线索编号", "是否已有客户归属", "归属客户 / 归属销售", "归属确认结果"],
+        },
+        {
+          title: "处理状态",
+          fields: ["线索状态", "处理结果", "是否进入客户池", "进入客户池日期", "备注"],
+        },
+      ],
+      states: ["新线索", "可入池", "待补充", "重复线索", "无效线索", "已入池"],
+      agents: ["自动提取客户名称 / 联系方式 / 国家区域", "自动识别来源渠道", "自动检查重复线索", "自动生成线索摘要", "自动提示缺失字段"],
+    },
+    nodes: [
+      {
+        id: "01.1",
+        title: "线索来源识别与录入",
+        desc: "承接展会、转介绍、WhatsApp、邮件、官网、拜访和市场开发进入的客户机会，并形成初始线索记录。",
+        deliverable: "原始线索信息 / 初始线索记录",
+        form: "自动抓取记录 / 原始沟通记录",
+      },
+      {
+        id: "01.2",
+        title: "最小信息校验",
+        desc: "校验线索是否具备可追踪的最小信息，不要求在此阶段完成客户识别。",
+        deliverable: "最小信息校验结果",
+        form: "线索最小信息校验表",
+        formTemplate: {
+          name: "线索最小信息校验表",
+          purpose: "用于确认线索是否具备进入入池判断的最小可追踪信息。",
+          sections: [
+            {
+              title: "客户基础信息",
+              fields: [
+                { label: "线索编号", type: "auto", placeholder: "自动生成" },
+                { label: "线索名称 / 客户名称", type: "input", placeholder: "输入线索或客户名称", requirement: "必需" },
+                { label: "公司名称", type: "input", placeholder: "输入公司名称", requirement: "可后补" },
+                { label: "国家 / 区域", type: "select", placeholder: "选择国家或区域", requirement: "必需" },
+                { label: "联系人姓名", type: "input", placeholder: "输入联系人", requirement: "可后补" },
+                { label: "联系方式 / 联系渠道", type: "input", placeholder: "WhatsApp / 邮箱 / 电话 / 平台账号", requirement: "必需" },
+              ],
+            },
+            {
+              title: "来源与需求",
+              fields: [
+                { label: "线索来源", type: "select", placeholder: "展会 / 转介绍 / 官网 / 邮件 / 拜访", requirement: "必需" },
+                { label: "进入日期", type: "input", placeholder: "YYYY-MM-DD", requirement: "必需" },
+                { label: "初步需求一句话", type: "textarea", placeholder: "用一句话记录客户初始询盘或沟通背景", requirement: "必需" },
+                { label: "附件 / 图片 / 样品信息", type: "input", placeholder: "记录附件、图片或样品线索", requirement: "可后补" },
+                { label: "最小信息结论", type: "radio", options: ["可继续判断", "待补充", "无效线索"], requirement: "必需" },
+              ],
+            },
+          ],
+          agents: ["自动提取线索名称 / 联系方式 / 国家区域", "自动识别来源渠道", "自动生成初步需求摘要", "自动提示最小信息缺口"],
+        },
+      },
+      {
+        id: "01.3",
+        title: "重复与归属判断",
+        desc: "检查是否已有客户、重复线索、历史询盘或客户归属，并形成入池判断结果。",
+        deliverable: "已校验线索记录",
+        form: "线索入池检查表",
+        formTemplate: {
+          name: "线索入池检查表",
+          purpose: "承载 01 控制点，判断线索是否可以进入客户池。",
+          sections: [
+            {
+              title: "基础信息",
+              fields: [
+                { label: "线索编号", type: "auto", placeholder: "自动生成" },
+                { label: "客户名称", type: "input", placeholder: "输入客户名称" },
+                { label: "公司名称", type: "input", placeholder: "输入公司名称" },
+                { label: "国家 / 区域", type: "select", placeholder: "选择国家或区域" },
+                { label: "联系方式", type: "input", placeholder: "WhatsApp / 邮箱 / 电话" },
+                { label: "线索来源", type: "select", placeholder: "展会 / 转介绍 / 官网 / 邮件 / 拜访" },
+                { label: "初步需求摘要", type: "textarea", placeholder: "记录客户初始询盘、目标品类、预计数量、价格带、预计下单时间" },
+              ],
+            },
+            {
+              title: "重复线索检查",
+              fields: [
+                { label: "检查结果", type: "radio", options: ["未发现重复", "疑似重复", "确认重复"] },
+                { label: "重复线索编号", type: "input", placeholder: "如有重复，填写编号" },
+                { label: "重复处理建议", type: "select", placeholder: "新建 / 合并 / 留档" },
+              ],
+            },
+            {
+              title: "归属检查",
+              fields: [
+                { label: "历史归属", type: "radio", options: ["无历史归属", "已有客户归属", "归属不清"] },
+                { label: "归属客户 / 销售", type: "input", placeholder: "填写已有关联客户或销售" },
+                { label: "归属确认结果", type: "select", placeholder: "确认归属 / 待确认 / 无归属" },
+              ],
+            },
+            {
+              title: "处理结果",
+              fields: [
+                { label: "处理结果", type: "radio", options: ["可入池", "待补充", "重复线索", "无效线索"] },
+                { label: "进入客户池日期", type: "input", placeholder: "YYYY-MM-DD" },
+                { label: "备注", type: "textarea", placeholder: "补充说明" },
+              ],
+            },
+          ],
+          agents: ["自动提取客户名称 / 联系方式 / 国家区域", "自动识别来源渠道", "自动检查重复线索", "自动生成线索摘要", "自动提示缺失字段"],
+        },
+      },
+      {
+        id: "01.4",
+        title: "入池处理",
+        desc: "把可入池线索放入客户池，等待分配或认领，并进入下一步客户识别与分级判断。",
+        deliverable: "客户池记录",
+        form: "客户池记录表",
+        formTemplate: {
+          name: "客户池记录表",
+          purpose: "用于沉淀已入池线索，形成后续客户识别、跟进和分级的基础记录。",
+          sections: [
+            {
+              title: "客户池信息",
+              fields: [
+                { label: "客户池编号", type: "auto", placeholder: "自动生成" },
+                { label: "关联线索编号", type: "input", placeholder: "输入线索编号" },
+                { label: "客户名称", type: "input", placeholder: "输入客户名称" },
+                { label: "公司名称", type: "input", placeholder: "输入公司名称" },
+                { label: "客户来源", type: "select", placeholder: "选择来源渠道" },
+                { label: "入池日期", type: "input", placeholder: "YYYY-MM-DD" },
+              ],
+            },
+            {
+              title: "状态与下一步",
+              fields: [
+                { label: "线索状态", type: "select", placeholder: "已入池 / 待分配 / 已认领" },
+                { label: "分配 / 认领状态", type: "select", placeholder: "待分配 / 待认领 / 已认领" },
+                { label: "下一步动作", type: "textarea", placeholder: "进入02客户识别，补充客户类型、等级和跟进策略" },
+                { label: "最近跟进时间", type: "input", placeholder: "YYYY-MM-DD" },
+                { label: "备注", type: "textarea", placeholder: "补充说明" },
+              ],
+            },
+          ],
+          agents: ["自动建立客户池记录", "自动关联线索编号", "自动生成下一步提醒", "自动汇总客户池状态"],
+        },
+      },
+    ],
+  },
+  {
+    parentId: "02",
+    goal: "判断客户类型、客户价值和后续跟进策略。",
+    input: "有效线索 / 客户基础信息 / 初始需求 / 历史记录",
+    output: "客户类型 + 客户等级 + 跟进策略",
+    deliverable: "跟进策略和依据（客户类型/等级）",
+    control: {
+      name: "客户识别放行判断",
+      question: "这个客户是否已经完成基本识别，是否可以进入需求确认？",
+      gate: [
+        "客户身份已确认",
+        "客户类型已判断",
+        "客户采购背景或采购场景已初步了解",
+        "客户采购潜力已初判",
+        "客户等级已标记",
+        "已形成下一步跟进策略",
+      ],
+      fail: [
+        "客户身份不清 → 补充客户身份信息",
+        "客户类型不清 → 补充客户背景信息",
+        "采购潜力不明 → 继续观察 / 补充询问",
+        "客户价值过低 → 暂缓跟进或放弃",
+        "风险较高 → 标记风险并谨慎推进",
+      ],
+      execution: "02.3 跟进策略",
+      fields: [
+        "客户身份",
+        "公司名称",
+        "国家 / 区域",
+        "客户类型",
+        "采购场景",
+        "采购潜力",
+        "客户等级",
+        "跟进策略",
+        "风险标记",
+        "识别依据",
+      ],
+      states: ["待识别", "重点跟进", "普通跟进", "观察培育", "暂缓跟进", "放弃", "风险客户"],
+    },
+    nodes: [
+      {
+        id: "02.1",
+        title: "客户信息",
+        desc: "同步完成客户身份确认、客户类型判断和采购潜力初判，形成客户识别的基础信息。",
+      },
+      {
+        id: "02.2",
+        title: "客户分级",
+        desc: "基于客户信息、采购潜力、匹配度和风险，把客户分为重点、普通、观察、暂缓、放弃或风险客户。",
+      },
+      {
+        id: "02.3",
+        title: "跟进策略",
+        desc: "根据客户分级确定跟进深度、响应优先级、推荐方式、风险处理和下一步沟通重点。",
+        formTemplate: {
+          name: "客户识别放行表",
+          purpose: "汇总客户信息、客户分级和跟进策略，判断是否可以进入需求确认。",
+          sections: [
+            {
+              title: "客户信息：身份确认",
+              fields: [
+                { label: "客户名称", type: "input", placeholder: "输入客户名称", requirement: "必需" },
+                { label: "公司名称", type: "input", placeholder: "输入公司名称", requirement: "可后补" },
+                { label: "国家 / 区域", type: "select", placeholder: "选择国家或区域", requirement: "必需" },
+                { label: "联系人", type: "input", placeholder: "输入联系人", requirement: "可后补" },
+                { label: "联系方式", type: "input", placeholder: "WhatsApp / 邮箱 / 电话", requirement: "必需" },
+                { label: "客户官网 / 社媒链接", type: "input", placeholder: "输入链接", requirement: "可后补" },
+                { label: "客户来源线索编号", type: "input", placeholder: "关联线索编号", requirement: "必需" },
+              ],
+            },
+            {
+              title: "客户信息：类型判断",
+              fields: [
+                { label: "客户类型", type: "radio", options: ["品牌客户", "贸易商", "成衣厂", "买手办", "现货客户", "项目型客户", "其他"], requirement: "必需" },
+                { label: "客户角色", type: "radio", options: ["直接采购", "中间商", "终端品牌", "工厂 / 加工方", "未确认"], requirement: "必需" },
+                { label: "判断依据", type: "textarea", placeholder: "记录官网、名片、沟通内容、历史询盘等依据", requirement: "必需" },
+              ],
+            },
+            {
+              title: "客户信息：采购潜力",
+              fields: [
+                { label: "采购场景", type: "input", placeholder: "输入采购场景", requirement: "必需" },
+                { label: "目标市场", type: "input", placeholder: "输入目标市场", requirement: "可后补" },
+                { label: "目标品类", type: "input", placeholder: "输入目标品类", requirement: "必需" },
+                { label: "预计采购频率", type: "select", placeholder: "高 / 中 / 低 / 未知", requirement: "可后补" },
+                { label: "预计订单规模", type: "input", placeholder: "输入预计订单规模", requirement: "可后补" },
+                { label: "价格敏感度", type: "select", placeholder: "高 / 中 / 低", requirement: "可后补" },
+                { label: "品质要求等级", type: "select", placeholder: "高 / 中 / 低 / 未知", requirement: "可后补" },
+                { label: "合作潜力判断", type: "textarea", placeholder: "记录合作潜力判断", requirement: "必需" },
+              ],
+            },
+            {
+              title: "客户分级",
+              fields: [
+                { label: "客户等级", type: "radio", options: ["A 重点跟进", "B 普通跟进", "C 观察培育", "D 暂缓跟进", "放弃", "风险客户"], requirement: "必需" },
+                { label: "分级依据", type: "textarea", placeholder: "说明客户分级依据", requirement: "必需" },
+                { label: "匹配度判断", type: "select", placeholder: "高 / 中 / 低 / 不匹配", requirement: "必需" },
+                { label: "风险标记", type: "input", placeholder: "记录风险点", requirement: "可后补" },
+              ],
+            },
+            {
+              title: "跟进策略",
+              fields: [
+                { label: "跟进策略", type: "radio", options: ["重点跟进", "普通跟进", "观察培育", "暂缓跟进", "放弃", "风险谨慎推进"], requirement: "必需" },
+                { label: "下一步动作", type: "textarea", placeholder: "记录下一步动作", requirement: "必需" },
+                { label: "响应优先级", type: "select", placeholder: "高 / 中 / 低", requirement: "必需" },
+                { label: "是否进入需求确认", type: "radio", options: ["是", "否", "待补充"], requirement: "必需" },
+              ],
+            },
+            {
+              title: "放行结论",
+              fields: [
+                { label: "放行结果", type: "radio", options: ["进入需求确认", "待补充客户信息", "观察培育", "暂缓跟进", "放弃", "风险客户谨慎推进"] },
+                { label: "放行依据", type: "textarea", placeholder: "记录放行依据" },
+                { label: "备注", type: "textarea", placeholder: "补充说明" },
+              ],
+            },
+          ],
+          agents: ["自动检索客户背景", "自动建议客户类型", "自动生成客户分级依据", "自动提示风险标记", "自动生成跟进策略草案"],
+        },
+      },
+    ],
+  },
+  {
+    parentId: "03",
+    goal: "把客户模糊、零散、口头化的需求，转化为内部可推荐、可报价、可打样的标准需求。",
+    input: "客户询盘 / 图片 / 样品 / 应用场景 / 目标价格 / 交期 / 测试标准",
+    output: "清晰、完整、可执行的客户需求",
+    deliverable: "面料需求Brief / 客户需求确认单",
+    control: {
+      name: "标准需求形成判断",
+      question: "客户需求是否已经足够清楚，可以支持产品推荐、报价或后续样品推进？",
+      gate: [
+        "开发季节已确认或已标记为非必须",
+        "用途 / 场景已确认",
+        "价格带或目标价格已确认",
+        "认证 / 测试要求已识别",
+        "成分、克重、幅宽、手感、功能、颜色、数量、交期等核心条件已确认或已标记缺口",
+        "已区分必须确认条件与非必须确认条件",
+        "必须确认条件已完成补充确认",
+        "已形成需求确认记录",
+      ],
+      fail: [
+        "关键信息缺失 → 补充询问客户",
+        "客户需求模糊 → 要求图片 / 样品 / 历史订单 / 目标品质参考",
+        "必须条件未确认 → 暂不进入产品推荐或报价",
+        "非必须条件缺失 → 标记为后续补充项",
+        "需求变化频繁 → 更新需求版本并保留记录",
+      ],
+      execution: "03.4 需求确认记录",
+      fields: [
+        "开发季节",
+        "用途",
+        "场景",
+        "价格带",
+        "认证要求",
+        "成分",
+        "克重",
+        "幅宽",
+        "手感",
+        "功能",
+        "颜色",
+        "数量",
+        "交期",
+        "测试标准",
+        "必须确认条件",
+        "非必须确认条件",
+        "缺口项",
+        "补充确认记录",
+        "需求版本",
+      ],
+      states: ["待需求收集", "待条件识别", "待补充确认", "需求不完整", "需求已确认", "需求变更中", "可进入产品推荐"],
+    },
+    nodes: [
+      {
+        id: "03.1",
+        title: "需求信息收集",
+        desc: "收集开发季节、用途、场景、价格带、认证、成分、克重、幅宽、手感、功能、颜色、数量、交期和测试标准等信息。",
+      },
+      {
+        id: "03.2",
+        title: "必须/非必须条件识别",
+        desc: "判断哪些条件必须确认后才能继续推进，哪些属于非必须条件，可在后续推荐、报价或样品阶段逐步补齐。",
+      },
+      {
+        id: "03.3",
+        title: "需求补充确认",
+        desc: "围绕必须确认但尚不清楚的信息，向客户补问关键缺口，并确认图片、样品、历史订单或品质参考。",
+      },
+      {
+        id: "03.4",
+        title: "需求确认记录",
+        desc: "把最终确认的信息整理成标准需求记录，作为产品推荐、报价和样品推进依据。",
+        formTemplate: {
+          name: "面料需求Brief / 客户需求确认单",
+          purpose: "把客户模糊、零散、口头化的需求转化为内部可推荐、可报价、可打样的标准输入。",
+          sections: [
+            {
+              title: "客户与需求基础信息",
+              fields: [
+                { label: "客户名称", type: "input", placeholder: "输入客户名称" },
+                { label: "公司名称", type: "input", placeholder: "输入公司名称" },
+                { label: "客户等级", type: "select", placeholder: "A / B / C / D" },
+                { label: "需求来源", type: "select", placeholder: "询盘 / 推荐 / 复购 / 开发" },
+                { label: "需求日期", type: "input", placeholder: "YYYY-MM-DD" },
+                { label: "需求版本", type: "input", placeholder: "V1 / V2 / V3" },
+              ],
+            },
+            {
+              title: "开发与应用信息",
+              fields: [
+                { label: "开发季节", type: "input", placeholder: "如 2026SS / 2026FW", requirement: "必需" },
+                { label: "用途", type: "input", placeholder: "输入用途", requirement: "可后补" },
+                { label: "应用场景", type: "input", placeholder: "运动 / 休闲 / 户外 / 内衣等", requirement: "可后补" },
+                { label: "目标市场", type: "input", placeholder: "输入目标市场", requirement: "可后补" },
+                { label: "终端客户 / 品牌", type: "input", placeholder: "如有，输入品牌", requirement: "可后补" },
+              ],
+            },
+            {
+              title: "产品规格需求",
+              fields: [
+                { label: "目标品类", type: "input", placeholder: "输入目标品类", requirement: "可后补" },
+                { label: "成分", type: "input", placeholder: "输入成分", requirement: "可后补" },
+                { label: "克重", type: "input", placeholder: "输入克重", requirement: "可后补" },
+                { label: "幅宽", type: "input", placeholder: "输入幅宽", requirement: "可后补" },
+                { label: "组织 / 结构", type: "input", placeholder: "输入组织结构", requirement: "可后补" },
+                { label: "手感", type: "input", placeholder: "输入手感要求", requirement: "可后补" },
+                { label: "功能", type: "input", placeholder: "吸湿排汗 / 抗菌 / 防晒等", requirement: "可后补" },
+                { label: "颜色", type: "input", placeholder: "输入颜色要求", requirement: "可后补" },
+                { label: "数量", type: "input", placeholder: "输入数量", requirement: "必需" },
+                { label: "价格带 / 目标价", type: "input", placeholder: "输入目标价格", requirement: "必需" },
+                { label: "交期", type: "input", placeholder: "输入交期要求", requirement: "可后补" },
+              ],
+            },
+            {
+              title: "质量与合规要求",
+              fields: [
+                { label: "认证要求", type: "input", placeholder: "GRS / OEKO-TEX / Bluesign 等", requirement: "必需" },
+                { label: "测试标准", type: "input", placeholder: "输入测试标准", requirement: "必需" },
+                { label: "环保要求", type: "input", placeholder: "输入环保要求", requirement: "必需" },
+                { label: "特殊要求", type: "textarea", placeholder: "色牢度 / 缩率 / 起毛起球等特殊要求", requirement: "必需" },
+                { label: "客户品质标准", type: "textarea", placeholder: "记录客户品质标准", requirement: "必需" },
+              ],
+            },
+            {
+              title: "参考资料",
+              fields: [
+                { label: "客户图片", type: "input", placeholder: "上传或记录图片链接" },
+                { label: "客户样品", type: "input", placeholder: "记录样品信息" },
+                { label: "历史订单参考", type: "input", placeholder: "关联历史订单" },
+                { label: "目标品质参考", type: "textarea", placeholder: "记录目标品质参考" },
+                { label: "竞品参考", type: "textarea", placeholder: "记录竞品信息" },
+              ],
+            },
+            {
+              title: "需求缺口与补充确认",
+              fields: [
+                { label: "缺口项", type: "textarea", placeholder: "记录缺失或模糊信息" },
+                { label: "补充确认记录", type: "textarea", placeholder: "记录补问和客户回复" },
+                { label: "需求版本", type: "input", placeholder: "记录更新后的版本" },
+              ],
+            },
+            {
+              title: "放行结论",
+              fields: [
+                { label: "需求状态", type: "radio", options: ["待补充确认", "需求不完整", "需求已确认", "需求变更中"] },
+                { label: "是否可进入产品推荐", type: "radio", options: ["是", "否", "待补充"] },
+                { label: "不通过原因", type: "textarea", placeholder: "如未通过，记录原因" },
+                { label: "下一步动作", type: "textarea", placeholder: "记录下一步动作" },
+                { label: "备注", type: "textarea", placeholder: "补充说明" },
+              ],
+            },
+          ],
+          agents: ["自动提取需求字段", "自动识别缺口项", "自动区分必须 / 非必须条件", "自动生成需求摘要", "自动提示相似历史需求"],
+        },
+      },
+    ],
+  },
+  {
+    parentId: "04",
+    goal: "把客户需求转化为具体、可选择、可感知的产品方向，并通过吊卡/色卡让客户确认品质和风格兴趣。",
+    input: "客户需求确认单 / 面料需求Brief / 历史推荐记录 / 现货资料 / 开发款资料 / 替代款资料 / 趋势款资料",
+    output: "客户认可或反馈的产品方向",
+    deliverable: "产品推荐方案 / 吊卡 / 色卡 / 推荐记录 / 客户方向反馈",
+    control: {
+      name: "产品方向与报价路径判断",
+      question: "客户是否已经具备进入报价的产品方向基础？应走标准报价、同步报价，还是快速报价？",
+      gate: [
+        "推荐方向已判断",
+        "候选产品已完成内部筛选",
+        "推荐方案已整理",
+        "已判断报价路径：标准路径 / 同步路径 / 快速路径",
+        "标准路径下：客户已对产品方向、品质、质地、风格给出反馈",
+        "同步路径下：产品为成熟款 / 老客户 / 历史推荐款 / 明确规格产品",
+        "快速路径下：客户需求清晰、价格询问明确、无需吊卡 / 色卡确认",
+        "已判断是否需要替代方案或重新推荐",
+        "产品方向具备报价基础",
+      ],
+      fail: [
+        "产品方向不清 → 重新回到需求确认",
+        "候选产品不合适 → 重新筛选或开发替代款",
+        "客户无明确反馈 → 继续跟进产品方向反馈",
+        "客户否定方向 → 调整推荐方案",
+        "报价基础不足 → 补充产品参数或需求条件",
+      ],
+      execution: "04.6 客户方向反馈确认",
+      paths: [
+        {
+          name: "标准路径",
+          desc: "推荐方案 / 吊卡 / 色卡已发送，客户对产品方向、品质、质地、风格反馈明确，再进入报价。",
+        },
+        {
+          name: "同步路径",
+          desc: "成熟款 / 老客户 / 历史推荐款 / 明确规格产品，可推荐方案与报价同步输出。",
+        },
+        {
+          name: "快速路径",
+          desc: "客户需求清晰、价格询问明确、无需吊卡 / 色卡确认，可直接进入报价。",
+        },
+        {
+          name: "返回路径",
+          desc: "客户方向不清、产品不合适或报价基础不足时，回到需求确认、重新推荐或补充参数。",
+        },
+      ],
+      fields: [
+        "推荐方向",
+        "推荐产品清单",
+        "推荐理由",
+        "产品参数",
+        "报价路径",
+        "吊卡 / 色卡状态",
+        "客户方向反馈",
+        "品质反馈",
+        "质地反馈",
+        "风格反馈",
+        "替代方案判断",
+        "是否具备报价基础",
+      ],
+      states: ["待推荐方向判断", "待产品筛选", "待方案整理", "待路径判断", "待客户反馈", "方向已认可", "同步报价", "快速报价", "需替代方案", "重新推荐", "可进入报价"],
+    },
+    nodes: [
+      {
+        id: "04.1",
+        title: "推荐方向判断",
+        desc: "判断客户适合现货、开发款、替代款、趋势款，还是组合推荐。",
+      },
+      {
+        id: "04.2",
+        title: "产品内部筛选",
+        desc: "从现货、历史款、开发款、替代款和趋势款中筛选候选产品。",
+      },
+      {
+        id: "04.3",
+        title: "推荐方案整理",
+        desc: "整理推荐理由、产品参数、适用场景、价格带、交期可行性和替代方案。",
+      },
+      {
+        id: "04.4",
+        title: "吊卡/色卡准备",
+        desc: "准备可寄送或可展示的吊卡、色卡和面料资料。",
+      },
+      {
+        id: "04.5",
+        title: "推荐方案与吊卡/色卡发送",
+        desc: "把推荐方案、吊卡/色卡或面料资料发给客户，并说明推荐逻辑和选择建议。",
+      },
+      {
+        id: "04.6",
+        title: "客户方向反馈确认",
+        desc: "确认客户对产品方向、品质、质地和风格的反馈，决定是否进入报价。",
+        formTemplate: {
+          title: "产品方向与报价路径判断表",
+          subtitle: "04.6 控制点表单",
+          sections: [
+            {
+              title: "推荐方案基础信息",
+              fields: [
+                { label: "客户名称", type: "input", placeholder: "输入客户名称", requirement: "必需" },
+                { label: "需求编号 / 项目编号", type: "input", placeholder: "关联03需求记录", requirement: "必需" },
+                { label: "推荐批次", type: "input", placeholder: "如 2026SS-第一轮", requirement: "可后补" },
+                { label: "推荐日期", type: "input", placeholder: "YYYY-MM-DD", requirement: "必需" },
+                { label: "推荐负责人", type: "input", placeholder: "记录负责人", requirement: "可后补" },
+              ],
+            },
+            {
+              title: "产品推荐内容",
+              fields: [
+                { label: "推荐方向", type: "textarea", placeholder: "现货 / 开发款 / 替代款 / 趋势款 / 组合推荐", requirement: "必需" },
+                { label: "推荐产品清单", type: "textarea", placeholder: "记录吊卡号、色卡号、品名或内部款号", requirement: "必需" },
+                { label: "推荐理由", type: "textarea", placeholder: "说明为什么推荐这些产品", requirement: "必需" },
+                { label: "核心产品参数", type: "textarea", placeholder: "成分、克重、幅宽、功能、价格带等", requirement: "必需" },
+                { label: "替代方案", type: "textarea", placeholder: "可选替代款、备选方案或后续开发方向", requirement: "可后补" },
+              ],
+            },
+            {
+              title: "吊卡 / 色卡发送记录",
+              fields: [
+                { label: "吊卡 / 色卡状态", type: "radio", options: ["已准备", "已发送", "无需发送", "待补充"], requirement: "必需" },
+                { label: "寄送 / 发送方式", type: "input", placeholder: "快递 / WhatsApp / 邮件 / 现场展示", requirement: "可后补" },
+                { label: "寄送单号 / 发送记录", type: "input", placeholder: "记录单号或沟通记录链接", requirement: "可后补" },
+                { label: "客户是否收到", type: "radio", options: ["已收到", "未确认", "无需寄送"], requirement: "可后补" },
+              ],
+            },
+            {
+              title: "客户方向反馈",
+              fields: [
+                { label: "产品方向反馈", type: "textarea", placeholder: "客户是否认可推荐方向", requirement: "必需" },
+                { label: "品质反馈", type: "textarea", placeholder: "客户对品质、结构、功能的反馈", requirement: "必需" },
+                { label: "质地 / 手感反馈", type: "textarea", placeholder: "客户对手感、厚薄、弹力等反馈", requirement: "必需" },
+                { label: "风格 / 颜色反馈", type: "textarea", placeholder: "客户对风格、颜色、视觉效果的反馈", requirement: "可后补" },
+                { label: "客户异议", type: "textarea", placeholder: "记录不接受原因、疑问或调整要求", requirement: "可后补" },
+              ],
+            },
+            {
+              title: "报价路径判断",
+              fields: [
+                { label: "报价路径", type: "radio", options: ["标准路径", "同步路径", "快速路径", "返回路径"], requirement: "必需" },
+                { label: "路径判断依据", type: "textarea", placeholder: "说明为什么选择该路径", requirement: "必需" },
+                { label: "是否具备报价基础", type: "radio", options: ["是", "否", "待补充"], requirement: "必需" },
+                { label: "需补充信息", type: "textarea", placeholder: "若不能报价，记录缺口信息", requirement: "可后补" },
+                { label: "下一步动作", type: "textarea", placeholder: "进入报价 / 重新推荐 / 回到需求确认", requirement: "必需" },
+              ],
+            },
+          ],
+          agents: ["自动汇总推荐产品", "自动识别客户反馈倾向", "自动判断报价路径", "自动提示替代方案", "自动生成下一步动作"],
+        },
+      },
+    ],
+  },
+  {
+    parentId: "05",
+    goal: "把推荐方案转化为可谈判、可执行、有利润且风险可控的报价条件。",
+    input: "推荐产品方案 / 客户需求确认单 / 成本资料 / MOQ-MCQ / 交期 / 贸易条款 / 付款方式 / 测试要求",
+    output: "可发送给客户的报价条件",
+    deliverable: "报价单 / 报价策略记录 / 成本与毛利测算记录",
+    control: {
+      name: "报价策略放行判断",
+      question: "报价是否已经完成历史校对、成本交期核算和毛利判断，是否可以对客户输出或继续谈判？",
+      gate: [
+        "报价基础信息完整",
+        "历史报价已校对",
+        "历史成交价与毛利已校对",
+        "当前成本与交期已核算",
+        "MOQ / MCQ / 测试 / 包装 / 物流等关键成本项已识别",
+        "目标毛利或最低毛利底线已明确",
+        "报价策略已形成",
+        "报价条件已可对客户说明",
+      ],
+      fail: [
+        "报价信息不完整 → 回到需求确认或产品推荐补充信息",
+        "历史报价缺失 → 标记为新报价逻辑",
+        "成本不清 → 补充成本核算",
+        "交期不清 → 补充供应链或生产可行性确认",
+        "毛利不足 → 调整报价策略或触发审批",
+        "客户目标价明显不可行 → 反馈替代方案或重新谈判",
+      ],
+      execution: "05.5 报价策略形成",
+      fields: [
+        "报价产品",
+        "客户目标价",
+        "历史报价",
+        "历史成交价",
+        "历史毛利",
+        "当前成本",
+        "MOQ",
+        "MCQ",
+        "交期",
+        "测试成本",
+        "包装成本",
+        "物流成本",
+        "付款方式",
+        "贸易条款",
+        "目标毛利",
+        "最低毛利底线",
+        "报价策略",
+        "审批标记",
+        "报价有效期",
+      ],
+      states: [
+        "待报价信息确认",
+        "待历史报价校对",
+        "待历史成交校对",
+        "待成本交期核算",
+        "待报价策略",
+        "毛利不足",
+        "需审批",
+        "可报价",
+        "已报价",
+        "待反馈",
+        "需调整报价",
+      ],
+    },
+    nodes: [
+      {
+        id: "05.1",
+        title: "报价基础信息确认",
+        desc: "确认产品、规格、数量、颜色、测试、包装、贸易条款、付款方式、目标价格等是否足以启动报价。",
+      },
+      {
+        id: "05.2",
+        title: "历史报价校对",
+        desc: "查看同客户、同类产品、类似规格、类似市场的历史报价记录，避免报价逻辑前后不一致。",
+      },
+      {
+        id: "05.3",
+        title: "历史成交价与毛利校对",
+        desc: "查看历史成交价、成交数量、实际毛利、异常扣费和后续履约结果。",
+      },
+      {
+        id: "05.4",
+        title: "成本与交期核算",
+        desc: "确认材料、加工、包装、测试、物流、MOQ、MCQ、交期和供应可行性。",
+      },
+      {
+        id: "05.5",
+        title: "报价策略形成",
+        desc: "结合客户等级、历史价格、目标毛利、谈判空间、汇率风险和订单价值，确定报价逻辑。",
+        formTemplate: {
+          title: "报价策略放行表",
+          subtitle: "05.5 控制点表单",
+          sections: [
+            {
+              title: "报价基础信息",
+              fields: [
+                { label: "客户名称", type: "input", placeholder: "输入客户名称", requirement: "必需" },
+                { label: "报价产品 / 款号", type: "input", placeholder: "输入品名、款号或推荐编号", requirement: "必需" },
+                { label: "客户目标价", type: "input", placeholder: "记录客户目标价或价格带", requirement: "必需" },
+                { label: "报价数量", type: "input", placeholder: "输入数量 / MOQ / MCQ", requirement: "必需" },
+                { label: "币种", type: "select", placeholder: "USD / RMB / VND / 其他", requirement: "必需" },
+                { label: "报价版本", type: "input", placeholder: "V1 / V2 / V3", requirement: "可后补" },
+              ],
+            },
+            {
+              title: "历史校对",
+              fields: [
+                { label: "历史报价", type: "input", placeholder: "同客户或类似产品历史报价", requirement: "必需" },
+                { label: "历史成交价", type: "input", placeholder: "历史成交价格", requirement: "必需" },
+                { label: "历史毛利", type: "input", placeholder: "历史毛利或毛利率", requirement: "必需" },
+                { label: "历史异常记录", type: "textarea", placeholder: "扣费、质量、交期、补货等异常", requirement: "可后补" },
+                { label: "历史校对结论", type: "textarea", placeholder: "本次报价是否与历史逻辑一致", requirement: "必需" },
+              ],
+            },
+            {
+              title: "成本与交期核算",
+              fields: [
+                { label: "当前成本", type: "input", placeholder: "面料 / 加工 / 后整综合成本", requirement: "必需" },
+                { label: "测试成本", type: "input", placeholder: "如有测试，记录成本", requirement: "可后补" },
+                { label: "包装成本", type: "input", placeholder: "特殊包装成本", requirement: "可后补" },
+                { label: "物流成本", type: "input", placeholder: "内陆 / 国际物流成本", requirement: "可后补" },
+                { label: "预计交期", type: "input", placeholder: "记录可承诺交期", requirement: "必需" },
+                { label: "供应可行性", type: "radio", options: ["可供应", "待确认", "不可供应"], requirement: "必需" },
+              ],
+            },
+            {
+              title: "利润与风险判断",
+              fields: [
+                { label: "目标毛利", type: "input", placeholder: "目标毛利或毛利率", requirement: "必需" },
+                { label: "最低毛利底线", type: "input", placeholder: "底线毛利或审批线", requirement: "必需" },
+                { label: "汇率风险", type: "input", placeholder: "记录汇率假设或风险", requirement: "可后补" },
+                { label: "付款方式", type: "input", placeholder: "TT / LC / OA / 账期", requirement: "必需" },
+                { label: "贸易条款", type: "input", placeholder: "FOB / CIF / EXW 等", requirement: "必需" },
+                { label: "是否需要审批", type: "radio", options: ["不需要", "需要", "待判断"], requirement: "必需" },
+              ],
+            },
+            {
+              title: "报价策略结论",
+              fields: [
+                { label: "报价策略", type: "textarea", placeholder: "高开 / 正常报价 / 贴近目标价 / 分阶梯报价等", requirement: "必需" },
+                { label: "谈判空间", type: "input", placeholder: "可让价范围或谈判边界", requirement: "必需" },
+                { label: "报价有效期", type: "input", placeholder: "记录有效期", requirement: "必需" },
+                { label: "是否可报价", type: "radio", options: ["可报价", "暂不报价", "需补充信息", "需审批"], requirement: "必需" },
+                { label: "下一步动作", type: "textarea", placeholder: "输出报价单 / 补成本 / 触发审批 / 返回推荐", requirement: "必需" },
+              ],
+            },
+          ],
+          agents: ["自动拉取历史报价", "自动校对历史成交毛利", "自动测算毛利区间", "自动识别审批触发点", "自动生成报价策略摘要"],
+        },
+      },
+      {
+        id: "05.6",
+        title: "报价输出",
+        desc: "形成报价单，明确价格、币种、有效期、MOQ、MCQ、交期、付款方式和贸易条款。",
+      },
+      {
+        id: "05.7",
+        title: "报价反馈跟进",
+        desc: "跟进客户反馈，记录价格异议、竞品信息、调整要求和下一步推进动作。",
+      },
+    ],
+  },
+  {
+    parentId: "06",
+    goal: "在产品方向和价格大致确认后，通过打板、散剪、测试等方式确认大货可行性。",
+    input: "客户认可的产品方向 / 报价反馈 / 打板或散剪需求 / 测试要求 / 品质标准",
+    output: "大货可行性确认结果",
+    deliverable: "打样记录 / 散剪记录 / 测试或TDS资料 / 样品内部评语 / 样品外部评语",
+    control: {
+      name: "大货可行性放行判断",
+      question: "打板 / 散剪 / 测试结果是否足以支持进入订单确认？",
+      gate: [
+        "打板 / 散剪需求已确认",
+        "大货面料、工艺、颜色、手感、功能和测试要求已评估",
+        "内部质量、质地、手感、颜色和工艺风险已确认",
+        "测试或TDS资料已整理",
+        "客户外部评语已收集",
+        "大货风险点已记录",
+        "已形成是否进入订单确认的结论",
+      ],
+      fail: [
+        "内部确认不通过 → 重新打样 / 调整工艺 / 更换方案",
+        "测试不通过 → 补充测试或调整品质方案",
+        "客户外部反馈不通过 → 修改样品或返回产品推荐",
+        "大货风险不可控 → 暂不进入订单确认",
+        "反馈不完整 → 继续跟进客户样品评语",
+      ],
+      execution: "06.7 大货可行性结论记录",
+      fields: [
+        "打板 / 散剪类型",
+        "样品编号",
+        "品质标准",
+        "内部质量评语",
+        "内部质地评语",
+        "手感 / 颜色 / 风格评语",
+        "测试结果",
+        "TDS资料",
+        "客户外部评语",
+        "大货风险点",
+        "是否可大货",
+        "后续动作",
+      ],
+      states: [
+        "待样品需求确认",
+        "待大货可行性判断",
+        "待内部确认",
+        "待资料整理",
+        "待寄样",
+        "待外部反馈",
+        "需重打样",
+        "需调整方案",
+        "大货可行",
+        "可进入订单确认",
+      ],
+    },
+    nodes: [
+      {
+        id: "06.1",
+        title: "打板/散剪需求确认",
+        desc: "确认客户需要打板、散剪、测试样，还是大货前确认样。",
+      },
+      {
+        id: "06.2",
+        title: "大货可行性判断",
+        desc: "判断面料、工艺、颜色、手感、功能、测试和交期是否具备大货执行条件。",
+      },
+      {
+        id: "06.3",
+        title: "内部样品确认",
+        desc: "内部确认质量、质地、手感、颜色、测试、工艺和大货风险。",
+      },
+      {
+        id: "06.4",
+        title: "样品资料整理",
+        desc: "整理测试或TDS资料、打样记录、散剪记录和内部评语。",
+      },
+      {
+        id: "06.5",
+        title: "样品寄送与状态跟进",
+        desc: "寄送打板/散剪样，并跟踪签收和客户查看状态。",
+      },
+      {
+        id: "06.6",
+        title: "外部样品反馈确认",
+        desc: "确认客户对风格、品质、质地、颜色、手感和大货意向的反馈。",
+      },
+      {
+        id: "06.7",
+        title: "大货可行性结论记录",
+        desc: "沉淀内部确认、外部反馈、风险点和是否进入订单确认。",
+        formTemplate: {
+          title: "大货可行性结论表",
+          subtitle: "06.7 控制点表单",
+          sections: [
+            {
+              title: "样品任务信息",
+              fields: [
+                { label: "客户名称", type: "input", placeholder: "输入客户名称", requirement: "必需" },
+                { label: "产品 / 款号", type: "input", placeholder: "输入产品名称或内部款号", requirement: "必需" },
+                { label: "打板 / 散剪类型", type: "radio", options: ["打板", "散剪", "测试样", "大货前确认样"], requirement: "必需" },
+                { label: "样品编号", type: "input", placeholder: "记录样品编号", requirement: "必需" },
+                { label: "样品版本", type: "input", placeholder: "V1 / V2 / V3", requirement: "可后补" },
+                { label: "样品完成日期", type: "input", placeholder: "YYYY-MM-DD", requirement: "可后补" },
+              ],
+            },
+            {
+              title: "内部确认",
+              fields: [
+                { label: "品质标准", type: "textarea", placeholder: "记录大货应满足的品质标准", requirement: "必需" },
+                { label: "内部质量评语", type: "textarea", placeholder: "质量、瑕疵、稳定性等内部判断", requirement: "必需" },
+                { label: "内部质地评语", type: "textarea", placeholder: "质地、厚薄、弹力、垂感等", requirement: "必需" },
+                { label: "手感 / 颜色 / 风格评语", type: "textarea", placeholder: "内部对手感、颜色、风格的判断", requirement: "必需" },
+                { label: "工艺可行性", type: "radio", options: ["可行", "待确认", "不可行"], requirement: "必需" },
+              ],
+            },
+            {
+              title: "测试与资料",
+              fields: [
+                { label: "测试要求", type: "textarea", placeholder: "客户要求或内部建议测试项", requirement: "必需" },
+                { label: "测试结果", type: "textarea", placeholder: "记录测试结果或待测状态", requirement: "必需" },
+                { label: "TDS资料", type: "radio", options: ["已整理", "待整理", "不需要"], requirement: "可后补" },
+                { label: "测试报告 / 资料链接", type: "input", placeholder: "记录文件链接或编号", requirement: "可后补" },
+              ],
+            },
+            {
+              title: "客户外部反馈",
+              fields: [
+                { label: "寄样记录", type: "input", placeholder: "快递单号 / 发送记录 / 签收情况", requirement: "可后补" },
+                { label: "客户外部评语", type: "textarea", placeholder: "客户对风格、品质、质地、颜色、手感的反馈", requirement: "必需" },
+                { label: "客户是否认可", type: "radio", options: ["认可", "不认可", "待反馈", "需修改"], requirement: "必需" },
+                { label: "客户修改意见", type: "textarea", placeholder: "记录修改方向或新要求", requirement: "可后补" },
+              ],
+            },
+            {
+              title: "大货可行性结论",
+              fields: [
+                { label: "大货风险点", type: "textarea", placeholder: "记录质量、交期、工艺、测试、颜色等风险", requirement: "必需" },
+                { label: "是否可大货", type: "radio", options: ["可大货", "有条件可大货", "暂不可大货", "待补充确认"], requirement: "必需" },
+                { label: "放行条件", type: "textarea", placeholder: "若有条件放行，记录条件", requirement: "可后补" },
+                { label: "是否可进入订单确认", type: "radio", options: ["是", "否", "待补充"], requirement: "必需" },
+                { label: "后续动作", type: "textarea", placeholder: "进入订单确认 / 重打样 / 补测试 / 返回推荐", requirement: "必需" },
+              ],
+            },
+          ],
+          agents: ["自动汇总内外部评语", "自动识别大货风险点", "自动提示补测项目", "自动生成可行性结论", "自动关联样品记录"],
+        },
+      },
+    ],
+  },
+  {
+    parentId: "07",
+    goal: "把客户确认的价格、产品、数量、交期和交易条件，转化为可执行、可交接、可履约的正式订单。",
+    input: "客户确认意见 / 报价记录 / 样品确认结果 / 产品规格 / 颜色数量 / 交期要求 / 付款方式 / 贸易条款",
+    output: "内部订单合同模板",
+    deliverable: "客户PO / PI / 合同 / 订单确认记录 / 订单交接资料包",
+    control: {
+      name: "订单交接条件放行判断",
+      question: "订单是否已经具备进入OTC订单交接的资料完整性和风险检查结果？",
+      gate: [
+        "产品、规格、颜色、数量、价格和交期已确认",
+        "付款方式和贸易条款已确认",
+        "样品与大货一致性已确认",
+        "PO / PI / 合同内容已核对",
+        "交期、质量、付款、利润和特殊条款风险已检查",
+        "内部订单合同模板已完成",
+        "订单交接资料包已具备移交条件",
+      ],
+      fail: [
+        "订单条件不完整 → 回到客户确认或报价补充",
+        "样品与大货标准不一致 → 回到样品推进或品质确认",
+        "PO / PI / 合同不一致 → 修正合同或重新确认条款",
+        "订单风险较高 → 标记风险并触发复核",
+        "资料包不完整 → 补齐订单交接资料",
+      ],
+      execution: "07.6 订单交接准备",
+      fields: [
+        "客户PO",
+        "PI / 合同",
+        "内部订单合同模板",
+        "产品规格",
+        "颜色数量",
+        "价格",
+        "交期",
+        "付款方式",
+        "贸易条款",
+        "样品确认结果",
+        "大货一致性确认",
+        "风险检查结果",
+        "订单交接资料包",
+      ],
+      states: [
+        "待订单条件确认",
+        "待样品一致性确认",
+        "待PO/PI/合同确认",
+        "待风险检查",
+        "待资料整理",
+        "资料不完整",
+        "风险待复核",
+        "内部订单合同模板完成",
+        "可进入订单交接",
+      ],
+    },
+    nodes: [
+      {
+        id: "07.1",
+        title: "订单条件确认",
+        desc: "确认产品、规格、颜色、数量、价格、交期、付款方式、贸易条款和特殊要求。",
+      },
+      {
+        id: "07.2",
+        title: "样品与大货一致性确认",
+        desc: "确认客户认可的样品、品质标准、颜色标准、手感标准是否可作为大货依据。",
+      },
+      {
+        id: "07.3",
+        title: "PO / PI / 合同确认",
+        desc: "确认客户PO、PI或合同内容与报价、样品、交期和付款条件一致。",
+      },
+      {
+        id: "07.4",
+        title: "订单风险检查",
+        desc: "检查交期风险、质量风险、付款风险、利润风险和特殊条款风险。",
+      },
+      {
+        id: "07.5",
+        title: "订单资料整理",
+        desc: "整理客户需求、产品规格、颜色数量、包装要求、测试要求、付款条款和贸易条款。",
+      },
+      {
+        id: "07.6",
+        title: "订单交接准备",
+        desc: "形成可移交给OTC的订单资料包，准备进入订单交接。",
+        formTemplate: {
+          title: "订单交接条件放行表",
+          subtitle: "07.6 控制点表单",
+          sections: [
+            {
+              title: "订单基础信息",
+              fields: [
+                { label: "客户名称", type: "input", placeholder: "输入客户名称", requirement: "必需" },
+                { label: "客户PO号", type: "input", placeholder: "输入PO号或待补标记", requirement: "必需" },
+                { label: "PI / 合同编号", type: "input", placeholder: "输入PI或合同编号", requirement: "必需" },
+                { label: "内部订单合同模板", type: "radio", options: ["已生成", "待生成", "需修改"], requirement: "必需" },
+                { label: "订单版本", type: "input", placeholder: "V1 / V2 / V3", requirement: "可后补" },
+              ],
+            },
+            {
+              title: "订单条件确认",
+              fields: [
+                { label: "产品规格", type: "textarea", placeholder: "品名、成分、克重、幅宽、组织等", requirement: "必需" },
+                { label: "颜色数量", type: "textarea", placeholder: "颜色、色号、数量、单位", requirement: "必需" },
+                { label: "价格", type: "input", placeholder: "最终成交价、币种、单位", requirement: "必需" },
+                { label: "交期", type: "input", placeholder: "客户要求交期 / 内部可交期", requirement: "必需" },
+                { label: "包装要求", type: "textarea", placeholder: "包装、唛头、卷长等", requirement: "可后补" },
+                { label: "测试要求", type: "textarea", placeholder: "测试项目、标准、报告要求", requirement: "可后补" },
+              ],
+            },
+            {
+              title: "交易条件确认",
+              fields: [
+                { label: "付款方式", type: "input", placeholder: "定金、尾款、账期、LC、OA等", requirement: "必需" },
+                { label: "贸易条款", type: "input", placeholder: "FOB / CIF / EXW 等", requirement: "必需" },
+                { label: "收款节点", type: "textarea", placeholder: "定金、尾款、账期提醒节点", requirement: "必需" },
+                { label: "特殊条款", type: "textarea", placeholder: "客户特殊要求或合同条款", requirement: "可后补" },
+              ],
+            },
+            {
+              title: "样品与大货一致性",
+              fields: [
+                { label: "样品确认结果", type: "textarea", placeholder: "关联06样品确认结论", requirement: "必需" },
+                { label: "大货一致性确认", type: "radio", options: ["一致", "有差异已确认", "待确认", "不一致"], requirement: "必需" },
+                { label: "一致性依据", type: "textarea", placeholder: "样品编号、品质标准、客户确认记录", requirement: "必需" },
+                { label: "差异说明", type: "textarea", placeholder: "若有差异，说明差异和客户确认方式", requirement: "可后补" },
+              ],
+            },
+            {
+              title: "风险检查与交接结论",
+              fields: [
+                { label: "交期风险", type: "radio", options: ["低", "中", "高", "待复核"], requirement: "必需" },
+                { label: "质量风险", type: "radio", options: ["低", "中", "高", "待复核"], requirement: "必需" },
+                { label: "付款风险", type: "radio", options: ["低", "中", "高", "待复核"], requirement: "必需" },
+                { label: "利润风险", type: "radio", options: ["低", "中", "高", "待复核"], requirement: "必需" },
+                { label: "订单交接资料包", type: "textarea", placeholder: "PO、PI、合同、规格、颜色数量、测试、包装、样品确认等", requirement: "必需" },
+                { label: "是否可进入订单交接", type: "radio", options: ["是", "否", "待补充", "需复核"], requirement: "必需" },
+                { label: "下一步动作", type: "textarea", placeholder: "移交OTC / 补资料 / 风险复核 / 返回确认", requirement: "必需" },
+              ],
+            },
+          ],
+          agents: ["自动核对PO/PI/合同差异", "自动检查资料包完整性", "自动识别订单风险", "自动生成内部订单合同模板", "自动生成OTC交接摘要"],
+        },
+      },
+    ],
+  },
+];
+
+const stagePosition = {
+  LTO: "把客户机会推进成订单，先看销售主线怎么流。",
+  OTC: "把已确认订单稳定执行、交付并回款。",
+  RTR: "从问题处理中沉淀经验，并推动客户复购。",
+};
+
+const NODE_ARTIFACTS = {
+  "02.1": ["客户信息记录（身份/类型/采购潜力）", "写入客户识别放行表"],
+  "02.2": ["客户分级结果", "写入客户识别放行表"],
+  "02.3": ["跟进策略和依据", "客户识别放行表"],
+  "03.1": ["原始需求记录", "写入面料需求Brief"],
+  "03.2": ["必须/非必须条件清单", "写入面料需求Brief"],
+  "03.3": ["需求补充确认记录", "写入面料需求Brief"],
+  "03.4": ["客户需求确认单", "面料需求Brief"],
+  "04.1": ["推荐方向判断记录", "写入产品方向与报价路径判断表"],
+  "04.2": ["候选产品清单", "写入产品方向与报价路径判断表"],
+  "04.3": ["产品推荐方案草稿", "写入产品方向与报价路径判断表"],
+  "04.4": ["吊卡/色卡准备记录", "写入产品方向与报价路径判断表"],
+  "04.5": ["推荐发送记录", "写入产品方向与报价路径判断表"],
+  "04.6": ["客户方向反馈", "产品方向与报价路径判断表"],
+  "05.1": ["报价基础信息记录", "写入报价策略放行表"],
+  "05.2": ["历史报价校对记录", "写入报价策略放行表"],
+  "05.3": ["历史成交价与毛利校对记录", "写入报价策略放行表"],
+  "05.4": ["成本与交期核算记录", "写入报价策略放行表"],
+  "05.5": ["报价策略记录", "报价策略放行表"],
+  "05.6": ["报价单", "由报价策略放行表生成"],
+  "05.7": ["报价反馈记录", "写入报价策略放行表 / 客户沟通记录"],
+  "06.1": ["打板/散剪需求记录", "写入大货可行性结论表"],
+  "06.2": ["大货可行性初判记录", "写入大货可行性结论表"],
+  "06.3": ["样品内部评语", "写入大货可行性结论表"],
+  "06.4": ["样品资料包", "写入大货可行性结论表"],
+  "06.5": ["寄样记录", "写入大货可行性结论表 / 寄样记录"],
+  "06.6": ["样品外部评语", "写入大货可行性结论表"],
+  "06.7": ["大货可行性确认结果", "大货可行性结论表"],
+  "07.1": ["订单条件确认记录", "写入订单交接条件放行表"],
+  "07.2": ["样品与大货一致性记录", "写入订单交接条件放行表"],
+  "07.3": ["PO / PI / 合同核对记录", "写入订单交接条件放行表"],
+  "07.4": ["订单风险检查记录", "写入订单交接条件放行表"],
+  "07.5": ["订单资料包草稿", "写入订单交接条件放行表"],
+  "07.6": ["订单交接资料包", "订单交接条件放行表"],
+};
+
+const LTO_ROUTE_RULES = {
+  "04": {
+    title: "04 产品推荐后的路径规则",
+    desc: "产品推荐不是单一路径。根据客户成熟度、产品明确程度和是否需要吊卡 / 色卡确认，选择进入报价、同步报价或返回补充。",
+    routes: [
+      { name: "标准路径", trigger: "新客户 / 新开发方向 / 需要客户先看吊卡色卡确认品质风格", next: "04.6 客户方向反馈确认 → 05 报价" },
+      { name: "同步路径", trigger: "老客户 / 成熟款 / 历史推荐款 / 明确规格产品", next: "04 推荐方案 + 05 报价同步输出" },
+      { name: "快速路径", trigger: "客户需求非常清楚，直接问价，且不需要吊卡色卡确认", next: "直接进入 05 报价" },
+      { name: "返回路径", trigger: "产品方向不清、推荐不合适、客户反馈否定", next: "返回 03 需求确认，或在 04 重新推荐" },
+    ],
+  },
+  "05": {
+    title: "05 报价后的路径规则",
+    desc: "报价后要判断客户是否接受、是否仍有谈判空间、是否需要替代方案，或者是否因信息不足返回前序节点。",
+    routes: [
+      { name: "接受路径", trigger: "客户接受价格、MOQ、交期、付款方式等报价条件", next: "进入 06 样品推进，或直接进入 07 订单确认" },
+      { name: "谈判路径", trigger: "客户对价格、数量、交期、付款方式有异议，但仍有成交机会", next: "回到 05.5 报价策略调整，再重新输出报价" },
+      { name: "替代路径", trigger: "客户目标价明显低于当前方案可行范围", next: "返回 04 产品推荐，提供替代款 / 降本方案" },
+      { name: "补充路径", trigger: "规格、数量、测试、包装、贸易条款等报价信息不足", next: "返回 03 需求确认补信息" },
+      { name: "暂停路径", trigger: "客户暂不决策、预算不足、项目延期、无明确反馈", next: "停留在 05.7 报价反馈跟进，进入定期跟进状态" },
+    ],
+  },
+  "06": {
+    title: "06 样品推进后的路径规则",
+    desc: "06 关注打板 / 散剪 / 测试样的大货可行性，不是 04 阶段吊卡 / 色卡确认的重复。",
+    routes: [
+      { name: "放行路径", trigger: "内部质量、质地、手感、颜色、测试、客户外部评语都支持大货", next: "进入 07 订单确认" },
+      { name: "修改路径", trigger: "客户认可方向，但样品细节需要调整，如手感、颜色、克重、风格", next: "回到 06.1 / 06.3 重新打板或调整样品" },
+      { name: "测试路径", trigger: "样品基本认可，但测试、TDS、认证资料还没完成", next: "停留在 06.4 样品资料整理 / 补测试" },
+      { name: "返回推荐路径", trigger: "样品结果证明产品方向不合适，或客户否定品质风格", next: "返回 04 产品推荐" },
+      { name: "暂停路径", trigger: "客户未反馈、项目暂停、客户内部评审中", next: "停留在 06.6 外部样品反馈确认，进入定期跟进" },
+    ],
+  },
+  "07": {
+    title: "07 订单确认后的路径规则",
+    desc: "07 的结束标准不是客户口头说下单，而是订单资料包完整、风险已检查，并可正式移交 OTC。",
+    routes: [
+      { name: "交接路径", trigger: "PO / PI / 合同、产品规格、颜色数量、价格、交期、付款方式、贸易条款、样品一致性都确认", next: "进入 OTC：08 订单交接" },
+      { name: "补资料路径", trigger: "客户有下单意向，但颜色数量、包装、测试、付款条款等资料不完整", next: "停留在 07.5 订单资料整理，补齐后再 07.6 放行" },
+      { name: "合同修正路径", trigger: "PO / PI / 合同与报价、样品、交期、付款条件不一致", next: "回到 07.3 PO / PI / 合同确认" },
+      { name: "风险复核路径", trigger: "交期、质量、付款、利润或特殊条款存在高风险", next: "停留在 07.4 订单风险检查，触发复核" },
+      { name: "返回谈判路径", trigger: "客户临门变更价格、数量、交期或付款方式", next: "返回 05 报价 / 谈判调整" },
+    ],
+  },
+};
+
+const LTO_STATUS_DICTIONARY = {
+  "01": {
+    title: "01 线索进入状态",
+    desc: "用于判断线索的入池结果，而不是记录登记或去重这类处理动作。",
+    statuses: ["新线索", "可入池", "待补充", "重复线索", "无效线索", "已入池"],
+  },
+  "02": {
+    title: "02 客户识别状态",
+    desc: "用于判断客户信息、分级和跟进策略是否已经形成。",
+    statuses: ["待识别", "重点跟进", "普通跟进", "观察培育", "暂缓跟进", "放弃", "风险客户"],
+  },
+  "03": {
+    title: "03 需求确认状态",
+    desc: "用于判断客户需求是否完整、是否需要补充、是否可以进入产品推荐。",
+    statuses: ["待需求", "需求不完整", "待补充确认", "需求已确认", "需求变更中"],
+  },
+  "04": {
+    title: "04 产品推荐状态",
+    desc: "用于判断产品方案是否已推荐、客户是否反馈、是否需要替代方案。",
+    statuses: ["待推荐", "待筛选", "已推荐", "待客户反馈", "方向认可", "需替代方案", "返回需求"],
+  },
+  "05": {
+    title: "05 报价状态",
+    desc: "用于判断报价是否可输出、是否进入谈判、是否需要重新核价或暂停。",
+    statuses: ["待报价", "待核价", "可报价", "已报价", "谈判中", "需调整报价", "暂停跟进"],
+  },
+  "06": {
+    title: "06 样品推进状态",
+    desc: "用于判断打板 / 散剪 / 测试样是否已完成内外部确认，是否支持大货。",
+    statuses: ["待样品需求", "待打板散剪", "待内部确认", "待寄样", "待外部反馈", "大货可行", "需重打样"],
+  },
+  "07": {
+    title: "07 订单确认状态",
+    desc: "用于判断订单条件、合同、风险和资料包是否满足移交 OTC。",
+    statuses: ["待订单条件", "待合同确认", "待风险检查", "待资料包", "可交接", "已交接OTC", "返回谈判"],
+  },
+};
+
+const LTO_STATUS_TRIGGER_RULES = {
+  "01": [
+    { status: "新线索", criteria: "线索已进入系统、表单或渠道，尚未完成入池判断。", action: "进入 01.2 最小信息校验 + 01.3 重复与归属判断。", exit: "已形成入池判断结果。" },
+    { status: "可入池", criteria: "线索具备最小可追踪信息，且不是需关闭的重复或无效线索。", action: "进入 01.4 入池处理。", exit: "线索已进入客户池。" },
+    { status: "待补充", criteria: "缺少线索名称、联系方式、国家/地区、初步需求等最小可追踪信息。", action: "补充最小信息。", exit: "信息补齐后重新判断是否可入池。" },
+    { status: "重复线索", criteria: "已存在相同客户、公司、联系人、项目或历史询盘。", action: "归并到已有客户/线索，或转交已有归属。", exit: "已完成归并或归属处理。" },
+    { status: "无效线索", criteria: "无有效联系方式、明显不匹配、无法追踪或明显垃圾信息。", action: "记录无效原因，关闭线索。", exit: "无效原因已记录。" },
+    { status: "已入池", criteria: "线索已完成入池处理，可分配或认领。", action: "进入 02 客户识别。", exit: "客户识别流程启动。" },
+  ],
+  "02": [
+    { status: "待识别", criteria: "客户已入池，但客户信息、客户分级或跟进策略尚未形成。", action: "进入 02.1 客户信息，补充身份、类型、采购潜力。", exit: "已形成客户信息、客户分级和跟进策略。" },
+    { status: "重点跟进", criteria: "客户信息清晰，采购潜力高，需求真实，匹配度高，风险可控。", action: "进入 03 需求确认，按高优先级推进。", exit: "已启动需求确认。" },
+    { status: "普通跟进", criteria: "客户有效，但采购潜力、紧迫度、订单规模或匹配度一般。", action: "进入 03 需求确认，按普通优先级推进。", exit: "已启动需求确认或进入常规跟进。" },
+    { status: "观察培育", criteria: "客户可能有价值，但需求不清、采购时间远、信息不足或响应不稳定。", action: "保持培育，继续补充客户背景和需求线索。", exit: "客户出现明确需求或价值信号后，重新进入 02.2 客户分级。" },
+    { status: "暂缓跟进", criteria: "客户当前无明确需求、项目暂停、短期无采购计划或优先级很低。", action: "记录暂缓原因，设定后续观察节点。", exit: "客户重新响应或出现新需求。" },
+    { status: "放弃", criteria: "客户明显不匹配、无真实采购可能、价值过低、长期无效或无法继续沟通。", action: "记录放弃原因，关闭客户识别流程。", exit: "放弃原因已记录。" },
+    { status: "风险客户", criteria: "存在付款、信用、合规、身份、地区、异常交易或沟通风险。", action: "标记风险，谨慎推进或触发复核。", exit: "风险结论已记录，并明确是否继续推进。" },
+  ],
+  "03": [
+    { status: "待需求", criteria: "客户尚未表达清楚要什么，只有模糊询盘或方向性信息。", action: "进入 03.1 初步需求收集。", exit: "已形成初步需求记录。" },
+    { status: "需求不完整", criteria: "开发季、价格带、数量、质量与合规要求等必需字段缺失。", action: "进入 03.2 条件识别，并补问必需字段。", exit: "必需字段已确认或已形成明确缺口。" },
+    { status: "待补充确认", criteria: "必需字段存在模糊、冲突或客户表达不清，需要进一步确认。", action: "进入 03.3 补充确认。", exit: "客户已补充确认，或缺口已被记录。" },
+    { status: "需求已确认", criteria: "开发季、价格带、数量、质量与合规要求已确认，其他可后补字段已标记。", action: "进入 04 产品推荐。", exit: "已进入产品推荐流程。" },
+    { status: "需求变更中", criteria: "客户修改用途、规格、价格、数量、质量要求或开发方向，导致原需求 Brief 需要更新。", action: "更新 03.4 客户需求确认单 / 面料需求 Brief。", exit: "新版本需求 Brief 已形成，并重新判断是否可进入 04。" },
+  ],
+  "04": [
+    { status: "待推荐", criteria: "需求已确认，但尚未判断推荐方向。", action: "进入 04.1 推荐方向判断。", exit: "已明确现货、开发款、替代款、趋势款或组合推荐方向。" },
+    { status: "待筛选", criteria: "推荐方向已定，但候选产品尚未完成内部筛选。", action: "进入 04.2 产品内部筛选。", exit: "候选产品清单已形成。" },
+    { status: "已推荐", criteria: "推荐方案、吊卡/色卡或产品资料已发送给客户。", action: "进入 04.6 客户方向反馈确认。", exit: "客户已反馈产品方向、品质、质地或风格意见。" },
+    { status: "待客户反馈", criteria: "推荐已发出，但客户尚未反馈或反馈不足以判断下一步。", action: "继续跟进客户方向反馈。", exit: "客户反馈足以判断进入报价、替代推荐或返回需求确认。" },
+    { status: "方向认可", criteria: "客户认可产品方向、品质、质地或风格，具备报价基础。", action: "进入 05 报价。", exit: "报价流程启动。" },
+    { status: "需替代方案", criteria: "客户不认可当前方案，或目标价/风格/品质与当前推荐不匹配。", action: "回到 04.1-04.3 重新判断和整理替代方案。", exit: "替代推荐方案已形成并发送。" },
+    { status: "返回需求", criteria: "产品方向不清、报价基础不足，或客户反馈暴露需求理解偏差。", action: "返回 03 需求确认，补充或修正需求 Brief。", exit: "需求重新确认后，再进入 04 产品推荐。" },
+  ],
+  "05": [
+    { status: "待报价", criteria: "客户已具备报价意向，但报价基础信息尚未确认完整。", action: "进入 05.1 报价基础信息确认。", exit: "报价基础信息已完整，可进入核价。" },
+    { status: "待核价", criteria: "成本、交期、MOQ、MCQ、测试、包装或物流成本尚未确认。", action: "进入 05.2-05.4 历史校对与成本交期核算。", exit: "成本、交期和关键成本项已确认。" },
+    { status: "可报价", criteria: "历史校对、成本交期核算和毛利判断已完成，报价策略已放行。", action: "进入 05.6 报价输出。", exit: "报价单已输出给客户。" },
+    { status: "已报价", criteria: "报价已发送，但客户尚未反馈或反馈未记录。", action: "进入 05.7 报价反馈跟进。", exit: "客户反馈已记录，并判断进入谈判、样品或订单确认。" },
+    { status: "谈判中", criteria: "客户对价格、数量、交期或付款方式有异议，但仍有成交机会。", action: "回到 05.5 报价策略形成，调整谈判方案。", exit: "形成新报价策略或客户接受报价条件。" },
+    { status: "需调整报价", criteria: "成本、毛利、目标价或客户反馈显示当前报价不可行。", action: "回到 05.2-05.5 重新校对历史报价、成本和毛利。", exit: "新报价策略已形成，或返回 04 替代推荐。" },
+    { status: "暂停跟进", criteria: "客户项目延期、预算不足、暂不决策或长期无反馈。", action: "停留在 05.7，记录暂停原因和后续观察节点。", exit: "客户重新反馈或项目恢复。" },
+  ],
+  "06": [
+    { status: "待样品需求", criteria: "产品方向和价格大致确认，但打板/散剪/测试样需求尚未明确。", action: "进入 06.1 打板/散剪需求确认。", exit: "样品类型、目的和要求已明确。" },
+    { status: "待打板散剪", criteria: "样品需求已明确，但样品尚未完成制作或准备。", action: "推进打板、散剪或测试样准备。", exit: "样品已完成并可进入内部确认。" },
+    { status: "待内部确认", criteria: "样品已形成，但内部质量、质地、手感、颜色、工艺或风险未确认。", action: "进入 06.3 内部样品确认。", exit: "内部评语和风险判断已完成。" },
+    { status: "待寄样", criteria: "内部确认通过或有条件通过，但样品尚未寄出或资料未整理。", action: "进入 06.4-06.5 样品资料整理与寄送。", exit: "样品已寄出，寄样记录和资料已完成。" },
+    { status: "待外部反馈", criteria: "样品已寄出，客户尚未反馈风格、品质、质地、颜色、手感或大货意向。", action: "进入 06.6 外部样品反馈确认。", exit: "客户外部评语已收集。" },
+    { status: "大货可行", criteria: "内部确认、测试/TDS资料、客户外部评语和风险判断均支持大货。", action: "进入 07 订单确认。", exit: "订单确认流程启动。" },
+    { status: "需重打样", criteria: "内部确认、测试结果或客户反馈显示样品需要调整。", action: "回到 06.1/06.3 重新打样、调整工艺或补测试。", exit: "新样品完成并重新进入可行性判断。" },
+  ],
+  "07": [
+    { status: "待订单条件", criteria: "客户有下单意向，但产品、规格、颜色、数量、价格、交期或交易条件未完全确认。", action: "进入 07.1 订单条件确认。", exit: "订单关键条件已确认。" },
+    { status: "待合同确认", criteria: "PO / PI / 合同尚未形成，或与报价、样品、交期、付款条件不一致。", action: "进入 07.3 PO / PI / 合同确认。", exit: "PO / PI / 合同内容已核对一致。" },
+    { status: "待风险检查", criteria: "交期、质量、付款、利润或特殊条款风险尚未检查。", action: "进入 07.4 订单风险检查。", exit: "风险检查结果已记录，并明确是否可交接。" },
+    { status: "待资料包", criteria: "订单条件已确认，但订单交接资料包尚不完整。", action: "进入 07.5 订单资料整理。", exit: "订单资料包完整，可进入 07.6 放行。" },
+    { status: "可交接", criteria: "内部订单合同模板完成，资料包完整，关键风险已检查。", action: "进入 08 订单交接。", exit: "OTC 订单交接已启动。" },
+    { status: "已交接OTC", criteria: "订单资料包已正式移交给 OTC 执行团队。", action: "关闭 LTO，本订单进入 OTC。", exit: "OTC 接收确认完成。" },
+    { status: "返回谈判", criteria: "客户临门变更价格、数量、交期或付款方式。", action: "返回 05 报价 / 谈判调整。", exit: "新交易条件已确认后，重新进入 07。" },
+  ],
+};
+
+applyNodeArtifacts();
+
+function applyNodeArtifacts() {
+  LTO_LEVEL2.forEach((group) => {
+    group.nodes.forEach((node) => {
+      const artifact = NODE_ARTIFACTS[node.id];
+      if (!artifact) return;
+      const [deliverable, form] = artifact;
+      node.deliverable ||= deliverable;
+      const isControlNode = group.control?.execution?.startsWith(node.id);
+      if (isControlNode || node.formTemplate) {
+        node.form ||= form;
+      } else {
+        node.recordMethod ||= form;
+      }
+    });
+  });
+}
+
+let selectedIndex = 0;
+let playing = true;
+let timerId = null;
+let activeLtoParentId = "01";
+let activeFormNodeId = "01.3";
+
+const flowContent = document.querySelector("#flowContent");
+const topologyLayer = document.querySelector("#topologyLayer");
+const detailPanel = document.querySelector("#detailPanel");
+const stageSummary = document.querySelector("#stageSummary");
+const level2Panel = document.querySelector("#level2Panel");
+const ltoLevel1Nav = document.querySelector("#ltoLevel1Nav");
+const ltoLevel2Header = document.querySelector("#ltoLevel2Header");
+const ltoLevel2 = document.querySelector("#ltoLevel2");
+const finalReport = document.querySelector("#finalReport");
+const backToLevel1 = document.querySelector("#backToLevel1");
+const neuralField = document.querySelector("#neuralField");
+const leadTool = document.querySelector("#leadTool");
+const appTabButtons = document.querySelectorAll("[data-tab-target]");
+
+const topologyPositions = {
+  "01": { x: 110, y: 170 },
+  "02": { x: 255, y: 105 },
+  "03": { x: 405, y: 160 },
+  "04": { x: 535, y: 250 },
+  "05": { x: 415, y: 350 },
+  "06": { x: 255, y: 405 },
+  "07": { x: 120, y: 330 },
+  "08": { x: 650, y: 315 },
+  "09": { x: 785, y: 245 },
+  "10": { x: 920, y: 320 },
+  "11": { x: 785, y: 430 },
+  "12": { x: 650, y: 500 },
+  "13": { x: 1015, y: 470 },
+  "14": { x: 1080, y: 585 },
+};
+
+const clusterMeta = {
+  LTO: { x: 64, y: 70, w: 555, h: 410, tone: "cyan" },
+  OTC: { x: 620, y: 220, w: 390, h: 360, tone: "blue" },
+  RTR: { x: 945, y: 430, w: 210, h: 210, tone: "teal" },
+};
+
+const REPORT_DIAGNOSIS = {
+  summary: [
+    { label: "高优先级", value: "5项", note: "先校对并形成改进动作" },
+    { label: "中优先级", value: "16项", note: "进入第二轮优化池" },
+    { label: "低优先级", value: "16项", note: "保留记录，暂不展开" },
+    { label: "核心判断", value: "资料/标准/等待", note: "不是单纯人员效率问题" },
+  ],
+  hotIssues: [
+    "产品资料可信度不足：幅宽、克重、下架和大货风险未稳定标记。",
+    "推荐方案整理反复确认成本、报价和参数，消耗明显。",
+    "吊卡/色卡准备等待较长，尤其无库存或定制标签场景。",
+    "报价缺历史校对和策略层，容易依赖个人经验。",
+    "样品推进里人工时间与客户/供应链等待混在一起，需要重新拆口径。",
+  ],
+  improvement: [
+    "先建立标准话术、必填字段和表单模板。",
+    "建立产品资料校验、下架/大货风险标记和推荐前检查。",
+    "把等待拆成客户等待、内部等待、供应链等待和系统资料等待。",
+    "把报价历史校对、成交价/毛利校对、报价策略形成显性化。",
+    "责任边界暂不定死，先区分销售必须做、助理/系统可承接、产品/供应链支持。",
+  ],
+};
+
+const REPORT_SECTIONS = [
+  { id: "overview", title: "01 总览", desc: "LTO 一级流程地图，统一业务主线。" },
+  { id: "level2", title: "02 二级流程", desc: "01-07 每个一级节点下挂二级动作。" },
+  { id: "controls", title: "03 控制点与交付物", desc: "关键放行点、表单和输出物。" },
+  { id: "rules", title: "04 状态与路径规则", desc: "真实业务里的跳转、返回和暂停。" },
+  { id: "diagnosis", title: "05 诊断结论", desc: "基于主观反馈形成痛点热力。" },
+  { id: "boundary", title: "06 责任边界", desc: "先做边界建议，不急着定组织架构。" },
+];
+
+const LEAD_STORAGE_KEY = "lto.leadIntake.records.v1";
+
+let leadRecords = loadLeadRecords();
+
+function loadLeadRecords() {
+  try {
+    const raw = window.localStorage.getItem(LEAD_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (error) {
+    console.warn("Lead records could not be loaded.", error);
+    return [];
+  }
+}
+
+function saveLeadRecords() {
+  try {
+    window.localStorage.setItem(LEAD_STORAGE_KEY, JSON.stringify(leadRecords));
+  } catch (error) {
+    console.warn("Lead records could not be saved.", error);
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function normalize(value) {
+  return String(value ?? "").trim().toLowerCase().replace(/\s+/g, "");
+}
+
+function makeLeadId() {
+  const date = new Date().toISOString().slice(0, 10).replaceAll("-", "");
+  const seq = String(leadRecords.length + 1).padStart(3, "0");
+  return `LTO-${date}-${seq}`;
+}
+
+function getLeadDraft(form) {
+  return {
+    source: form.elements.leadSource?.value.trim() || "",
+    channel: form.elements.channel?.value.trim() || "",
+    entryDate: form.elements.entryDate?.value || "",
+    leadName: form.elements.leadName?.value.trim() || "",
+    companyName: form.elements.companyName?.value.trim() || "",
+    country: form.elements.country?.value.trim() || "",
+    contactName: form.elements.contactName?.value.trim() || "",
+    contactMethod: form.elements.contactMethod?.value.trim() || "",
+    initialDemand: form.elements.initialDemand?.value.trim() || "",
+    attachmentNote: form.elements.attachmentNote?.value.trim() || "",
+    ownerHint: form.elements.ownerHint?.value.trim() || "",
+    ownershipStatus: form.elements.ownershipStatus?.value || "待确认",
+  };
+}
+
+function findDuplicateLead(draft) {
+  const company = normalize(draft.companyName);
+  const leadName = normalize(draft.leadName);
+  const contact = normalize(draft.contactMethod);
+  if (!company && !leadName && !contact) return null;
+
+  return leadRecords.find((record) => {
+    const sameCompany = company && company === normalize(record.companyName);
+    const sameLeadName = leadName && leadName === normalize(record.leadName);
+    const sameContact = contact && contact === normalize(record.contactMethod);
+    return sameCompany || sameLeadName || sameContact;
+  });
+}
+
+function evaluateLead(draft) {
+  const missing = [];
+  const hasIdentity = draft.leadName || draft.companyName || draft.contactName;
+  const duplicate = findDuplicateLead(draft);
+
+  if (!draft.source) missing.push("线索来源");
+  if (!draft.channel) missing.push("来源渠道");
+  if (!hasIdentity) missing.push("客户名称 / 公司 / 联系人至少一项");
+  if (!draft.contactMethod) missing.push("联系方式");
+  if (!draft.country) missing.push("国家 / 区域");
+  if (!draft.initialDemand) missing.push("初步需求 / 沟通背景");
+
+  if (duplicate) {
+    return {
+      status: "重复线索",
+      tone: "warning",
+      next: `归并到 ${duplicate.id}，或转交已有归属后关闭本次入池。`,
+      missing,
+      duplicate,
+    };
+  }
+
+  if (missing.length) {
+    return {
+      status: "待补充",
+      tone: "danger",
+      next: "补齐最小信息后重新判断是否可入池。",
+      missing,
+      duplicate: null,
+    };
+  }
+
+  return {
+    status: "可入池",
+    tone: "success",
+    next: "保存后进入客户池，等待分配或认领，并进入 02 客户识别。",
+    missing,
+    duplicate: null,
+  };
+}
+
+function getLeadMetrics() {
+  const byStatus = leadRecords.reduce((acc, record) => {
+    acc[record.status] = (acc[record.status] || 0) + 1;
+    return acc;
+  }, {});
+  return {
+    total: leadRecords.length,
+    pooled: byStatus["已入池"] || 0,
+    pending: byStatus["待补充"] || 0,
+    duplicate: byStatus["重复线索"] || 0,
+  };
+}
+
+function renderLeadTool() {
+  if (!leadTool) return;
+  const metrics = getLeadMetrics();
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = leadRecords
+    .slice()
+    .reverse()
+    .map(
+      (record) => `
+        <tr>
+          <td><strong>${escapeHtml(record.id)}</strong><span>${escapeHtml(record.entryDate || record.createdAt)}</span></td>
+          <td>${escapeHtml(record.leadName || record.companyName || "未命名线索")}</td>
+          <td>${escapeHtml(record.source)}<span>${escapeHtml(record.channel)}</span></td>
+          <td>${escapeHtml(record.country || "-")}</td>
+          <td>${escapeHtml(record.ownerHint || record.ownershipStatus || "-")}</td>
+          <td><span class="lead-status ${record.statusTone}">${escapeHtml(record.status)}</span></td>
+          <td>${escapeHtml(record.initialDemand || "-")}</td>
+        </tr>
+      `
+    )
+    .join("");
+
+  leadTool.innerHTML = `
+    <section class="lead-workbench">
+      <div class="lead-command">
+        <div>
+          <span class="section-kicker">LTO 01 · 线索进入</span>
+          <h2>有效线索入池工具</h2>
+          <p>把展会、转介绍、WhatsApp、邮件、官网、拜访等触点转成可追踪的线索记录，并完成最小信息校验、重复检查和入池判断。</p>
+        </div>
+        <div class="lead-metrics" aria-label="线索统计">
+          <div><b>${metrics.total}</b><span>总记录</span></div>
+          <div><b>${metrics.pooled}</b><span>已入池</span></div>
+          <div><b>${metrics.pending}</b><span>待补充</span></div>
+          <div><b>${metrics.duplicate}</b><span>重复</span></div>
+        </div>
+      </div>
+
+      <div class="lead-grid">
+        <form id="leadIntakeForm" class="lead-panel lead-form" autocomplete="off">
+          <div class="lead-panel-head">
+            <div>
+              <h3>01.1 线索来源识别与录入</h3>
+              <p>先记录可追踪的原始线索，不在这里做复杂销售判断。</p>
+            </div>
+            <span>Draft</span>
+          </div>
+
+          <div class="form-section">
+            <h4>来源信息</h4>
+            <label>
+              <span>线索来源</span>
+              <input name="leadSource" type="text" placeholder="例如：2026 上海展会 / 老客户介绍" />
+            </label>
+            <label>
+              <span>来源渠道</span>
+              <select name="channel">
+                <option value="">选择渠道</option>
+                <option>展会</option>
+                <option>转介绍</option>
+                <option>WhatsApp</option>
+                <option>邮件</option>
+                <option>官网</option>
+                <option>拜访</option>
+                <option>市场开发</option>
+              </select>
+            </label>
+            <label>
+              <span>进入日期</span>
+              <input name="entryDate" type="date" value="${today}" />
+            </label>
+          </div>
+
+          <div class="form-section">
+            <h4>客户基础信息</h4>
+            <label>
+              <span>线索名称 / 客户名称</span>
+              <input name="leadName" type="text" placeholder="客户简称、项目名或沟通对象" />
+            </label>
+            <label>
+              <span>公司名称</span>
+              <input name="companyName" type="text" placeholder="公司英文名 / 中文名" />
+            </label>
+            <label>
+              <span>国家 / 区域</span>
+              <input name="country" type="text" placeholder="例如：越南 / 美国 / 欧洲" />
+            </label>
+            <label>
+              <span>联系人</span>
+              <input name="contactName" type="text" placeholder="联系人姓名" />
+            </label>
+            <label class="wide">
+              <span>联系方式</span>
+              <input name="contactMethod" type="text" placeholder="WhatsApp / 邮箱 / 电话 / 社媒链接" />
+            </label>
+          </div>
+
+          <div class="form-section">
+            <h4>初步需求与归属</h4>
+            <label class="wide">
+              <span>初步需求 / 沟通背景</span>
+              <textarea name="initialDemand" rows="4" placeholder="记录用途、品类、图片、数量、价格带、交期或客户说过的关键信息"></textarea>
+            </label>
+            <label>
+              <span>附件 / 样品线索</span>
+              <input name="attachmentNote" type="text" placeholder="图片、名片、样布、附件说明" />
+            </label>
+            <label>
+              <span>可能归属</span>
+              <input name="ownerHint" type="text" placeholder="销售 / 团队 / 已有客户" />
+            </label>
+            <label>
+              <span>归属状态</span>
+              <select name="ownershipStatus">
+                <option>待确认</option>
+                <option>无冲突</option>
+                <option>疑似已有归属</option>
+                <option>需负责人确认</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="lead-actions">
+            <button class="primary-action" type="submit">保存并判断入池</button>
+            <button class="secondary-action" type="button" data-lead-action="sample">填入测试样例</button>
+            <button class="secondary-action" type="reset">清空</button>
+          </div>
+        </form>
+
+        <aside class="lead-panel lead-review">
+          <div class="lead-panel-head">
+            <div>
+              <h3>01.2 / 01.3 校验与判断</h3>
+              <p>最小信息、重复线索、客户归属先在这里过一遍。</p>
+            </div>
+            <span>Gate</span>
+          </div>
+          <div id="leadValidationPanel" class="validation-panel"></div>
+          <div class="gate-checklist">
+            <strong>入池检查口径</strong>
+            <ul>
+              <li>有明确客户来源和来源渠道</li>
+              <li>客户名称、公司或联系人至少有一项</li>
+              <li>有可继续追踪的联系方式</li>
+              <li>有国家 / 区域和初步需求背景</li>
+              <li>完成重复线索和归属冲突检查</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      <section class="lead-panel lead-records">
+        <div class="lead-panel-head">
+          <div>
+            <h3>01.4 客户池记录</h3>
+            <p>保存后的记录先存放在本机浏览器，后续可以再升级为共享数据库或 CRM 接口。</p>
+          </div>
+          <button class="secondary-action" type="button" data-lead-action="clear-records">清空测试记录</button>
+        </div>
+        <div class="lead-table-wrap">
+          <table class="lead-table">
+            <thead>
+              <tr>
+                <th>编号 / 日期</th>
+                <th>客户</th>
+                <th>来源</th>
+                <th>区域</th>
+                <th>归属</th>
+                <th>状态</th>
+                <th>需求摘要</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows || `<tr class="empty-row"><td colspan="7">还没有线索记录。先录入一条测试线索，检查 01 节点是否跑通。</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  `;
+
+  updateLeadPreview();
+}
+
+function updateLeadPreview() {
+  const form = document.querySelector("#leadIntakeForm");
+  const panel = document.querySelector("#leadValidationPanel");
+  if (!form || !panel) return;
+
+  const draft = getLeadDraft(form);
+  const evaluation = evaluateLead(draft);
+  const missingMarkup = evaluation.missing.length
+    ? `<ul>${evaluation.missing.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
+    : "<p>最小信息已满足，可以进入入池判断。</p>";
+  const duplicateMarkup = evaluation.duplicate
+    ? `<p>发现疑似重复：<strong>${escapeHtml(evaluation.duplicate.id)}</strong> · ${escapeHtml(evaluation.duplicate.leadName || evaluation.duplicate.companyName)}</p>`
+    : "<p>当前未发现同名公司、线索名或联系方式重复。</p>";
+
+  panel.innerHTML = `
+    <div class="decision-card ${evaluation.tone}">
+      <span>当前判断</span>
+      <strong>${escapeHtml(evaluation.status)}</strong>
+      <p>${escapeHtml(evaluation.next)}</p>
+    </div>
+    <div class="validation-block">
+      <strong>缺失字段</strong>
+      ${missingMarkup}
+    </div>
+    <div class="validation-block">
+      <strong>重复检查</strong>
+      ${duplicateMarkup}
+    </div>
+  `;
+}
+
+function fillLeadSample() {
+  const form = document.querySelector("#leadIntakeForm");
+  if (!form) return;
+  form.elements.leadSource.value = "2026 上海面料展";
+  form.elements.channel.value = "展会";
+  form.elements.entryDate.value = new Date().toISOString().slice(0, 10);
+  form.elements.leadName.value = "越南运动面料询盘";
+  form.elements.companyName.value = "Vina Active Garment";
+  form.elements.country.value = "越南";
+  form.elements.contactName.value = "Linh";
+  form.elements.contactMethod.value = "linh@example.com / WhatsApp +84 900 000 000";
+  form.elements.initialDemand.value = "客户寻找 180gsm 弹力针织面料，用于运动上衣，目标价中低档，需要先看色卡和现货方向。";
+  form.elements.attachmentNote.value = "展会名片 + 手机拍摄样衣图片";
+  form.elements.ownerHint.value = "待销售经理分配";
+  form.elements.ownershipStatus.value = "待确认";
+  updateLeadPreview();
+}
+
+const LTO_WORKSPACE_KEY = "lto.workspace.forms.v1";
+const LTO_STAGE_GROUPS = [
+  { id: "customer", title: "01-03 客户与需求", desc: "线索入池、客户识别、需求确认", steps: ["01", "02", "03"] },
+  { id: "quote", title: "04-05 产品与报价", desc: "产品推荐、面料匹配、报价策略", steps: ["04", "05"] },
+  { id: "sample", title: "06-07 样品与订单", desc: "样品推进、订单确认、移交OTC", steps: ["06", "07"] },
+];
+
+let ltoWorkspace = loadLtoWorkspace();
+
+function loadLtoWorkspace() {
+  try {
+    const raw = window.localStorage.getItem(LTO_WORKSPACE_KEY);
+    return raw
+      ? JSON.parse(raw)
+      : { groupIndex: 0, activeStep: "01", forms: {}, quote: { fabricDraft: {}, search: "", selectedFabricIndex: null, ocrText: "", ocrStatus: "等待上传截图" } };
+  } catch (error) {
+    console.warn("LTO workspace could not be loaded.", error);
+    return { groupIndex: 0, activeStep: "01", forms: {}, quote: { fabricDraft: {}, search: "", selectedFabricIndex: null, ocrText: "", ocrStatus: "等待上传截图" } };
+  }
+}
+
+function saveLtoWorkspace() {
+  window.localStorage.setItem(LTO_WORKSPACE_KEY, JSON.stringify(ltoWorkspace));
+}
+
+function getLtoParent(stepId) {
+  return FLOW_NODES.find((node) => node.id === stepId);
+}
+
+function getLtoGroup(stepId) {
+  return LTO_LEVEL2.find((group) => group.parentId === stepId);
+}
+
+function getStepTemplate(stepId) {
+  const group = getLtoGroup(stepId);
+  if (!group) return null;
+  const nodeTemplate = group.nodes.find((node) => node.formTemplate)?.formTemplate;
+  const template = nodeTemplate || group.template;
+  if (!template) return null;
+  return normalizeTemplate(template, stepId);
+}
+
+function normalizeTemplate(template, stepId) {
+  return {
+    title: template.name || template.title || `${stepId} 表单`,
+    subtitle: template.purpose || template.subtitle || "",
+    sections: (template.sections || []).map((section) => ({
+      title: section.title,
+      fields: (section.fields || []).map((field) => {
+        if (typeof field === "string") {
+          const isLong = /备注|说明|需求|背景|摘要|策略|依据|结论|动作|要求|记录|风险|评语/.test(field);
+          return { label: field, type: isLong ? "textarea" : "input", placeholder: `填写${field}` };
+        }
+        return field;
+      }),
+    })),
+  };
+}
+
+function getStepValues(stepId) {
+  if (!ltoWorkspace.forms[stepId]) ltoWorkspace.forms[stepId] = {};
+  return ltoWorkspace.forms[stepId];
+}
+
+function getCurrentStage() {
+  return LTO_STAGE_GROUPS[ltoWorkspace.groupIndex] || LTO_STAGE_GROUPS[0];
+}
+
+function setActiveStep(stepId) {
+  const groupIndex = LTO_STAGE_GROUPS.findIndex((group) => group.steps.includes(stepId));
+  if (groupIndex >= 0) ltoWorkspace.groupIndex = groupIndex;
+  ltoWorkspace.activeStep = stepId;
+  saveLtoWorkspace();
+  renderLeadTool();
+}
+
+function advanceLtoStep(direction) {
+  const flat = LTO_STAGE_GROUPS.flatMap((group) => group.steps);
+  const currentIndex = flat.indexOf(ltoWorkspace.activeStep);
+  const nextIndex = Math.max(0, Math.min(flat.length - 1, currentIndex + direction));
+  setActiveStep(flat[nextIndex]);
+}
+
+function applyFieldValues(stepId, values) {
+  const stepValues = getStepValues(stepId);
+  Object.entries(values).forEach(([label, value]) => {
+    if (value !== undefined && value !== null && value !== "") stepValues[label] = value;
+  });
+  saveLtoWorkspace();
+}
+
+function getSelectOptions(field) {
+  if (field.options) return field.options;
+  if (!field.placeholder || !field.placeholder.includes("/")) return [];
+  return field.placeholder.split("/").map((item) => item.trim()).filter(Boolean);
+}
+
+function renderWorkflowField(stepId, field) {
+  const values = getStepValues(stepId);
+  const value = values[field.label] || "";
+  const requirement = field.requirement ? `<em>${escapeHtml(field.requirement)}</em>` : "";
+  const options = getSelectOptions(field);
+  const baseAttrs = `data-step-id="${stepId}" data-step-field="${escapeHtml(field.label)}"`;
+
+  if (field.type === "textarea") {
+    return `
+      <label class="workflow-field wide">
+        <span>${escapeHtml(field.label)}${requirement}</span>
+        <textarea rows="4" ${baseAttrs} placeholder="${escapeHtml(field.placeholder || "")}">${escapeHtml(value)}</textarea>
+      </label>
+    `;
+  }
+
+  if (field.type === "radio" || (field.type === "select" && options.length)) {
+    const selectOptions = options.length ? options : ["是", "否", "待确认"];
+    return `
+      <label class="workflow-field">
+        <span>${escapeHtml(field.label)}${requirement}</span>
+        <select ${baseAttrs}>
+          <option value="">${escapeHtml(field.placeholder || "请选择")}</option>
+          ${selectOptions.map((option) => `<option ${value === option ? "selected" : ""}>${escapeHtml(option)}</option>`).join("")}
+        </select>
+      </label>
+    `;
+  }
+
+  return `
+    <label class="workflow-field">
+      <span>${escapeHtml(field.label)}${requirement}</span>
+      <input type="text" ${baseAttrs} value="${escapeHtml(value)}" placeholder="${escapeHtml(field.placeholder || "")}" ${field.type === "auto" ? "readonly" : ""} />
+    </label>
+  `;
+}
+
+function renderWorkflowForm(stepId) {
+  const parent = getLtoParent(stepId);
+  const group = getLtoGroup(stepId);
+  const template = getStepTemplate(stepId);
+  if (!parent || !group || !template) return "";
+  return `
+    <section class="workflow-form-panel">
+      <div class="workflow-form-head">
+        <div>
+          <span>${stepId} · ${escapeHtml(parent.title)}</span>
+          <h3>${escapeHtml(template.title)}</h3>
+          <p>${escapeHtml(template.subtitle || group.goal)}</p>
+        </div>
+        <strong>${escapeHtml(group.deliverable)}</strong>
+      </div>
+      <div class="workflow-note-grid">
+        <article><b>目标</b><p>${escapeHtml(group.goal)}</p></article>
+        <article><b>输入</b><p>${escapeHtml(group.input)}</p></article>
+        <article><b>输出</b><p>${escapeHtml(group.output)}</p></article>
+      </div>
+      ${stepId === "05" ? renderFabricPricingModule() : ""}
+      <div class="workflow-form-sections">
+        ${template.sections
+          .map(
+            (section) => `
+              <section class="workflow-section">
+                <h4>${escapeHtml(section.title)}</h4>
+                <div class="workflow-field-grid">
+                  ${section.fields.map((field) => renderWorkflowField(stepId, field)).join("")}
+                </div>
+              </section>
+            `
+          )
+          .join("")}
+      </div>
+    </section>
+  `;
+}
+
+function getFabricRows() {
+  return Array.isArray(window.FABRIC_PRICE_DATA) ? window.FABRIC_PRICE_DATA : [];
+}
+
+function searchFabricRows(query) {
+  const q = normalize(query);
+  const rows = getFabricRows();
+  if (!q) return rows.slice(0, 8).map((row, index) => ({ row, index }));
+  return rows
+    .map((row, index) => ({ row, index }))
+    .filter(({ row }) => {
+      const haystack = normalize([row["面料编号"], row["面料名称"], row["成分"], row["色号"], row["品质等级"], row["系列来源"]].join(" "));
+      return haystack.includes(q);
+    })
+    .slice(0, 10);
+}
+
+function getSelectedFabric() {
+  const index = ltoWorkspace.quote?.selectedFabricIndex;
+  return Number.isInteger(index) ? getFabricRows()[index] : null;
+}
+
+function renderFabricSummary(row) {
+  if (!row) return `<div class="fabric-empty">未选择面料。可以搜索现有面料，也可以手工填写或从报价截图识别。</div>`;
+  return `
+    <div class="fabric-selected">
+      <strong>${escapeHtml(row["面料编号"])} · ${escapeHtml(row["面料名称"])}</strong>
+      <div>
+        <span>品质：${escapeHtml(row["品质等级"])}</span>
+        <span>幅宽：${escapeHtml(row["幅宽"])}</span>
+        <span>克重：${escapeHtml(row["克重"])}</span>
+        <span>大货价：${escapeHtml(row["大货价"])}</span>
+        <span>净布价：${escapeHtml(row["净布价"])}</span>
+        <span>净布米价：${escapeHtml(row["净布米价"])}</span>
+        <span>散剪价：${escapeHtml(row["散剪价"])}</span>
+      </div>
+      <p>${escapeHtml(row["成分"])}</p>
+    </div>
+  `;
+}
+
+function renderFabricPricingModule() {
+  const quote = ltoWorkspace.quote || (ltoWorkspace.quote = {});
+  const selected = getSelectedFabric();
+  const results = searchFabricRows(quote.search || "");
+  const draft = quote.fabricDraft || {};
+  return `
+    <section class="pricing-module">
+      <div class="pricing-head">
+        <div>
+          <span>05 报价辅助</span>
+          <h3>现有面料数据匹配 / 手工填写 / 截图识别</h3>
+          <p>优先从面料库选择现有数据；找不到时允许手工填写；报价截图可拖入、粘贴或上传后识别并回填。</p>
+        </div>
+        <strong>${getFabricRows().length} 条面料数据</strong>
+      </div>
+
+      <div class="pricing-grid">
+        <section class="fabric-search-panel">
+          <h4>现有面料数据匹配</h4>
+          <input class="fabric-search-input" data-lto-quote="search" type="search" value="${escapeHtml(quote.search || "")}" placeholder="搜索面料编号、名称、成分、色号，例如 6359 / 慕斯绒 / 24#" />
+          <div class="fabric-results">
+            ${results
+              .map(
+                ({ row, index }) => `
+                  <button type="button" data-lto-action="select-fabric" data-fabric-index="${index}">
+                    <b>${escapeHtml(row["面料编号"])} · ${escapeHtml(row["面料名称"])}</b>
+                    <span>${escapeHtml(row["品质等级"])} / ${escapeHtml(row["色号"])} / 大货价 ${escapeHtml(row["大货价"])}</span>
+                  </button>
+                `
+              )
+              .join("")}
+          </div>
+          ${renderFabricSummary(selected)}
+        </section>
+
+        <section class="fabric-manual-panel">
+          <h4>手工填写面料数据</h4>
+          <div class="manual-fabric-grid">
+            ${["面料编号", "面料名称", "成分", "幅宽", "克重", "色号", "大货价", "净布价", "净布米价", "散剪价", "量化", "纸筒+空差", "参考条重"].map(
+              (label) => `
+                <label class="${label === "成分" ? "wide" : ""}">
+                  <span>${label}</span>
+                  <input data-lto-fabric-field="${label}" value="${escapeHtml(draft[label] || selected?.[label] || "")}" placeholder="填写${label}" />
+                </label>
+              `
+            ).join("")}
+          </div>
+          <button class="secondary-action" type="button" data-lto-action="apply-fabric-to-quote">回填到报价表</button>
+        </section>
+
+        <section class="fabric-ocr-panel">
+          <h4>截图识别</h4>
+          <div class="fabric-dropzone" data-lto-dropzone tabindex="0">
+            <input id="fabricImageInput" type="file" accept="image/*" hidden />
+            ${quote.imagePreview ? `<img src="${quote.imagePreview}" alt="报价截图预览" />` : `<p>拖动图片到这里，或复制截图后在此区域粘贴。</p>`}
+            <button class="secondary-action" type="button" data-lto-action="choose-fabric-image">选择图片</button>
+          </div>
+          <div class="ocr-status">${escapeHtml(quote.ocrStatus || "等待上传截图")}</div>
+          <textarea class="ocr-text" data-lto-quote="ocrText" rows="8" placeholder="识别文本会显示在这里，也可以手工粘贴报价截图中的文字。">${escapeHtml(quote.ocrText || "")}</textarea>
+          <div class="lead-actions">
+            <button class="primary-action" type="button" data-lto-action="parse-ocr-text">解析并回填面料数据</button>
+            <button class="secondary-action" type="button" data-lto-action="clear-ocr">清空截图识别</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  `;
+}
+
+function applyFabricToQuote(row = getSelectedFabric()) {
+  const draft = ltoWorkspace.quote.fabricDraft || {};
+  const source = { ...row, ...draft };
+  ltoWorkspace.quote.fabricDraft = source;
+  applyFieldValues("05", {
+    "报价产品 / 款号": [source["面料编号"], source["面料名称"]].filter(Boolean).join(" · "),
+    "历史报价": source["大货价"] || source["默认大货价"],
+    "当前成本": source["净布价"] || source["大货价"],
+    "历史成交价": source["净布米价"] || source["大货价"],
+    "报价策略": `参考现有面料库：大货价 ${source["大货价"] || "-"}，净布价 ${source["净布价"] || "-"}，净布米价 ${source["净布米价"] || "-"}，散剪价 ${source["散剪价"] || "-"}。`,
+    "历史校对结论": `匹配面料 ${source["面料编号"] || ""} ${source["面料名称"] || ""}，品质 ${source["品质等级"] || ""}，色号 ${source["色号"] || ""}。`,
+  });
+}
+
+function parseFabricText(text) {
+  const compact = text.replace(/\s+/g, " ");
+  const pick = (patterns) => {
+    for (const pattern of patterns) {
+      const match = compact.match(pattern);
+      if (match?.[1]) return match[1].trim();
+    }
+    return "";
+  };
+  return {
+    "面料编号": pick([/面料编号[:：\s]*([A-Za-z0-9/-]+)/, /编号[:：\s]*([A-Za-z0-9/-]+)/]),
+    "面料名称": pick([/品名[:：\s]*([^\s，,]+)/, /面料名称[:：\s]*([^\s，,]+)/]),
+    "成分": pick([/成分[:：\s]*([^注意事项]+?)(?:幅宽|克重|色号|$)/, /(\d+\.?\d*%[^幅宽克重]+)/]),
+    "幅宽": pick([/幅宽[^0-9]*(\d+\s*CM[^克重\s]*)/i, /(\d{2,3}\s*CM\s*[±+\-]?\s*\d*CM?)/i]),
+    "克重": pick([/克重[^0-9]*(\d+\s*[±+\-]?\s*\d*)/, /(\d+\s*[±+\-]\s*\d*)/]),
+    "色号": pick([/色号[:：\s]*([0-9#,#，、]+)/, /([0-9]{1,3}#(?:[,，、][0-9]{1,3}#)*)/]),
+    "大货价": pick([/大货价[^0-9]*(\d+\.?\d*\s*元?)/, /大货\s*(\d+\.?\d*\s*元?)/]),
+    "净布价": pick([/净布KG价[^0-9]*(\d+\.?\d*\s*元?)/, /净布价[^0-9]*(\d+\.?\d*\s*元?)/]),
+    "净布米价": pick([/净布米价[^0-9]*(\d+\.?\d*\s*元?\/?米?)/, /参考净布米价[^0-9]*(\d+\.?\d*\s*元?\/?米?)/]),
+    "散剪价": pick([/散剪价[^0-9]*(\d+\.?\d*\s*元?\/?米?)/]),
+    "量化": pick([/量化[^0-9]*(\d+\.?\d*\s*米?\/公斤)/]),
+    "纸筒+空差": pick([/纸筒\+?空差[:：\s]*([0-9+\-.]+)/]),
+    "参考条重": pick([/参考条重[^0-9]*(\d+\.?\d*\s*公斤?\/?条?)/]),
+  };
+}
+
+function applyParsedFabric(text) {
+  const parsed = parseFabricText(text);
+  ltoWorkspace.quote.selectedFabricIndex = null;
+  ltoWorkspace.quote.fabricDraft = { ...(ltoWorkspace.quote.fabricDraft || {}), ...parsed };
+  ltoWorkspace.quote.ocrText = text;
+  ltoWorkspace.quote.ocrStatus = "已解析截图文字，请检查字段后回填报价表。";
+  applyFabricToQuote(parsed);
+}
+
+function loadImagePreview(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function ensureTesseract() {
+  return new Promise((resolve, reject) => {
+    if (window.Tesseract) return resolve(window.Tesseract);
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    script.onload = () => resolve(window.Tesseract);
+    script.onerror = () => reject(new Error("OCR 引擎加载失败"));
+    document.head.appendChild(script);
+  });
+}
+
+async function recognizeFabricImage(file) {
+  if (!file) return;
+  ltoWorkspace.quote.imagePreview = await loadImagePreview(file);
+  ltoWorkspace.quote.ocrStatus = "正在加载 OCR 引擎并识别图片...";
+  saveLtoWorkspace();
+  renderLeadTool();
+
+  try {
+    const Tesseract = await ensureTesseract();
+    const result = await Tesseract.recognize(file, "chi_sim+eng");
+    const text = result?.data?.text || "";
+    ltoWorkspace.quote.ocrText = text;
+    applyParsedFabric(text);
+  } catch (error) {
+    ltoWorkspace.quote.ocrStatus = "OCR 未成功加载或识别失败。可以先把截图文字粘贴到文本框，再点击解析。";
+    console.warn(error);
+  }
+  saveLtoWorkspace();
+  renderLeadTool();
+}
+
+function renderLeadTool() {
+  if (!leadTool) return;
+  const stage = getCurrentStage();
+  const activeStep = ltoWorkspace.activeStep || stage.steps[0];
+  const activeNode = getLtoParent(activeStep);
+  const completedCount = Object.values(ltoWorkspace.forms || {}).filter((form) => Object.values(form).some(Boolean)).length;
+
+  leadTool.innerHTML = `
+    <section class="lto-workspace">
+      <div class="lead-command">
+        <div>
+          <span class="section-kicker">LTO Workflow Builder</span>
+          <h2>${escapeHtml(stage.title)}</h2>
+          <p>${escapeHtml(stage.desc)}。按步骤填写表单，当前页面完成后会进入下一阶段；06-07 完成后 LTO 模块闭环，再进入 OTC。</p>
+        </div>
+        <div class="lead-metrics" aria-label="LTO 进度统计">
+          <div><b>${activeStep}</b><span>当前步骤</span></div>
+          <div><b>${completedCount}</b><span>已填写</span></div>
+          <div><b>${getFabricRows().length}</b><span>面料库</span></div>
+          <div><b>OTC</b><span>下一模块</span></div>
+        </div>
+      </div>
+
+      <div class="stage-switcher">
+        ${LTO_STAGE_GROUPS.map(
+          (group, index) => `
+            <button type="button" class="${index === ltoWorkspace.groupIndex ? "active" : ""}" data-lto-action="stage" data-stage-index="${index}">
+              <strong>${escapeHtml(group.title)}</strong>
+              <span>${escapeHtml(group.desc)}</span>
+            </button>
+          `
+        ).join("")}
+      </div>
+
+      <div class="step-switcher">
+        ${stage.steps.map((stepId) => {
+          const node = getLtoParent(stepId);
+          return `
+            <button type="button" class="${stepId === activeStep ? "active" : ""}" data-lto-action="step" data-step-id="${stepId}">
+              <span>${stepId}</span>
+              <strong>${escapeHtml(node?.title || "")}</strong>
+            </button>
+          `;
+        }).join("")}
+      </div>
+
+      <div class="workflow-layout">
+        <aside class="workflow-sidebar">
+          <h3>${escapeHtml(activeStep)} · ${escapeHtml(activeNode?.title || "")}</h3>
+          <p>${escapeHtml(activeNode?.intro || getLtoGroup(activeStep)?.goal || "")}</p>
+          <div class="workflow-gate">
+            <strong>控制点</strong>
+            <p>${escapeHtml(getLtoGroup(activeStep)?.control?.question || "")}</p>
+            <ul>
+              ${(getLtoGroup(activeStep)?.control?.gate || []).slice(0, 6).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+            </ul>
+          </div>
+          <div class="workflow-gate muted">
+            <strong>状态字典</strong>
+            <div class="detail-status-list">
+              ${(LTO_STATUS_DICTIONARY[activeStep]?.statuses || []).map((status) => `<span>${escapeHtml(status)}</span>`).join("")}
+            </div>
+          </div>
+        </aside>
+
+        <div class="workflow-main">
+          ${renderWorkflowForm(activeStep)}
+          <div class="workflow-footer">
+            <button class="secondary-action" type="button" data-lto-action="prev-step">上一步</button>
+            <button class="primary-action" type="button" data-lto-action="next-step">${activeStep === "07" ? "完成 LTO，准备进入 OTC" : "保存并进入下一步"}</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderNeuralField() {
+  if (!neuralField) return;
+  const points = [
+    [8, 16, "hot"], [18, 30], [12, 58], [26, 72], [34, 18],
+    [43, 38, "hot"], [50, 64], [62, 22], [68, 46], [74, 78],
+    [84, 14, "hot"], [90, 42], [82, 66], [56, 86], [30, 88],
+  ];
+  const links = [
+    [0, 1, true], [1, 2], [1, 5], [2, 3], [4, 5], [5, 6, true],
+    [5, 7], [6, 8], [7, 10, true], [8, 9], [8, 11], [9, 12],
+    [10, 11, true], [11, 12], [6, 13], [3, 14],
+  ];
+
+  neuralField.innerHTML = `
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      ${links
+        .map(([from, to, hot]) => {
+          const a = points[from];
+          const b = points[to];
+          return `<line class="neural-link ${hot ? "hot" : ""}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"></line>`;
+        })
+        .join("")}
+    </svg>
+    ${points
+      .map(
+        ([x, y, hot]) =>
+          `<span class="neural-node ${hot ? "hot" : ""}" style="left:${x}%; top:${y}%"></span>`
+      )
+      .join("")}
+  `;
+}
+const playToggle = document.querySelector("#playToggle");
+const playIcon = document.querySelector("#playIcon");
+const playText = document.querySelector("#playText");
+
+function assertFlowData() {
+  console.assert(FLOW_NODES.length === 14, "Expected 14 level-1 flow nodes.");
+  console.assert(FLOW_NODES[0].id === "01" && FLOW_NODES[0].title === "线索进入", "First node should be 01 线索进入.");
+  console.assert(
+    FLOW_NODES[FLOW_NODES.length - 1].id === "14" && FLOW_NODES[FLOW_NODES.length - 1].title === "复盘与复购",
+    "Last node should be 14 复盘与复购."
+  );
+  console.assert(FLOW_NODES.filter((node) => node.stage === "LTO").length === 7, "LTO should contain 7 nodes.");
+  console.assert(FLOW_NODES.filter((node) => node.stage === "OTC").length === 5, "OTC should contain 5 nodes.");
+  console.assert(FLOW_NODES.filter((node) => node.stage === "RTR").length === 2, "RTR should contain 2 nodes.");
+}
+
+function groupNodes() {
+  return FLOW_NODES.reduce((acc, node, index) => {
+    if (!acc[node.stage]) acc[node.stage] = [];
+    acc[node.stage].push({ ...node, index });
+    return acc;
+  }, {});
+}
+
+function renderFlow() {
+  const groups = groupNodes();
+  flowContent.innerHTML = Object.entries(groups)
+    .map(([stage, nodes]) => {
+      const meta = STAGE_META[stage];
+      return `
+        <section class="stage-section">
+          <div class="stage-tag">
+            <div>
+              <strong>${meta.name}</strong>
+              <span>${meta.desc}</span>
+            </div>
+            <div class="stage-badge">${meta.badge}</div>
+          </div>
+          <div class="node-line">
+            ${nodes
+              .map((node) => {
+                const isLastOverall = node.index === FLOW_NODES.length - 1;
+                return `
+                  ${renderNode(node)}
+                  ${isLastOverall ? "" : renderArrow(playing && selectedIndex === node.index)}
+                `;
+              })
+              .join("")}
+          </div>
+        </section>
+      `;
+    })
+    .join("");
+}
+
+function renderNode(node) {
+  const selected = selectedIndex === node.index;
+  const active = playing && selected;
+  return `
+    <button
+      type="button"
+      class="node-card ${selected ? "selected" : ""} ${active ? "active" : ""}"
+      data-index="${node.index}"
+      aria-pressed="${selected}"
+    >
+      <div class="node-top">
+        <div class="node-icon">${node.icon}</div>
+        <div class="node-id">${node.id}</div>
+      </div>
+      <h3>${node.title}</h3>
+      <p>${node.subtitle}</p>
+    </button>
+  `;
+}
+
+function renderArrow(active) {
+  return `
+    <div class="flow-arrow ${active ? "" : "slow"}" aria-hidden="true">
+      <div class="arrow-track"></div>
+      <div class="arrow-head">›</div>
+    </div>
+  `;
+}
+
+function renderDetail() {
+  if (!detailPanel) return;
+  const selected = FLOW_NODES[selectedIndex] || FLOW_NODES[0];
+  const ltoGroup = selected.stage === "LTO" ? LTO_LEVEL2.find((group) => group.parentId === selected.id) : null;
+  const statusGroup = selected.stage === "LTO" ? LTO_STATUS_DICTIONARY[selected.id] : null;
+  const exceptionReasons = ltoGroup?.control?.fail || [];
+  detailPanel.innerHTML = `
+    <div class="detail-head">
+      <div>
+        <div class="detail-label">${ltoGroup ? "状态诊断" : "当前节点"}</div>
+        <h2>${selected.id} · ${selected.title}</h2>
+        <div class="detail-subtitle">${selected.subtitle}</div>
+      </div>
+      <div class="detail-stage">${selected.stage}</div>
+    </div>
+
+    <div class="detail-blocks">
+      ${
+        ltoGroup
+          ? `
+            ${
+              statusGroup
+                ? `
+                  <section class="detail-block">
+                    <strong>状态字典</strong>
+                    <p>${statusGroup.desc}</p>
+                    <div class="detail-status-list">
+                      ${statusGroup.statuses.map((status) => `<span>${status}</span>`).join("")}
+                    </div>
+                  </section>
+                `
+                : ""
+            }
+            ${
+              exceptionReasons.length
+                ? `
+                  <section class="detail-block light">
+                    <strong>常见异常原因</strong>
+                    <ul class="detail-exception-list">
+                      ${exceptionReasons.map((item) => `<li>${item}</li>`).join("")}
+                    </ul>
+                  </section>
+                `
+                : ""
+            }
+            <section class="detail-block">
+              <strong>状态判断说明</strong>
+              <p>这里用于判断当前客户机会卡在哪个一级节点状态，以及异常卡点是什么。动作拆解、交付物、路径规则和表单在二级流程中查看。</p>
+            </section>
+            <button type="button" class="detail-action" data-open-lto-parent="${selected.id}">
+              查看 ${selected.id} 二级流程
+            </button>
+          `
+          : `
+            <section class="detail-block">
+              <strong>这一节点的输出</strong>
+              <p>${selected.output}</p>
+            </section>
+          `
+      }
+    </div>
+  `;
+}
+
+function renderStageSummary() {
+  if (!stageSummary) return;
+  stageSummary.innerHTML = Object.entries(STAGE_META)
+    .map(
+      ([key, meta]) => `
+        <button type="button" class="stage-card" data-stage="${key}">
+          <div class="stage-card-head">
+            <div class="stage-key">${key}</div>
+            <div class="count-pill">${meta.badge}</div>
+          </div>
+          <h3>${meta.name}</h3>
+          <p>${meta.desc}</p>
+        </button>
+      `
+    )
+    .join("");
+}
+
+function renderFinalReport() {
+  if (!finalReport) return;
+  const ltoNodes = FLOW_NODES.filter((node) => node.stage === "LTO");
+  const controlGroups = LTO_LEVEL2.filter((group) => group.control);
+  const routeCount = Object.values(LTO_ROUTE_RULES).reduce((sum, group) => sum + group.routes.length, 0);
+  const statusRuleCount = Object.values(LTO_STATUS_TRIGGER_RULES).reduce((sum, rules) => sum + rules.length, 0);
+
+  finalReport.innerHTML = `
+    <div class="final-report-head">
+      <div>
+        <div class="pill">Final Package · 明天汇报视图</div>
+        <h2>LTO 流程设计最终成果包</h2>
+        <p>建议按这个顺序讲：先证明流程怎么流，再证明哪里卡，最后提出责任边界和优化方向。泳道图放最后，不作为开场。</p>
+      </div>
+      <a class="report-file-link" href="outputs/线索流程梳理-2024-诊断预判版.xlsx">诊断预判表</a>
+    </div>
+
+    <div class="report-section-grid">
+      ${REPORT_SECTIONS.map(
+        (section) => `
+          <article class="report-section-card">
+            <span>${section.id}</span>
+            <strong>${section.title}</strong>
+            <p>${section.desc}</p>
+          </article>
+        `
+      ).join("")}
+    </div>
+
+    <div class="report-block">
+      <div class="report-block-head">
+        <span>01</span>
+        <strong>LTO 一级流程地图</strong>
+      </div>
+      <div class="report-flow-line">
+        ${ltoNodes.map((node) => `<b>${node.id} ${node.title}</b>`).join("<i></i>")}
+      </div>
+    </div>
+
+    <div class="report-two-col">
+      <section class="report-block">
+        <div class="report-block-head">
+          <span>02</span>
+          <strong>二级流程结构</strong>
+        </div>
+        <div class="report-node-list">
+          ${LTO_LEVEL2.map(
+            (group) => {
+              const parent = ltoNodes.find((node) => node.id === group.parentId);
+              return `
+                <article>
+                  <strong>${group.parentId} ${parent?.title || ""}</strong>
+                  <p>${group.nodes.map((node) => `${node.id} ${node.title}`).join(" / ")}</p>
+                </article>
+              `;
+            }
+          ).join("")}
+        </div>
+      </section>
+
+      <section class="report-block">
+        <div class="report-block-head">
+          <span>03</span>
+          <strong>控制点与交付物</strong>
+        </div>
+        <div class="report-control-list">
+          ${controlGroups.map(
+            (group) => `
+              <article>
+                <b>${group.parentId} · ${group.control.name}</b>
+                <p>${group.deliverable}</p>
+              </article>
+            `
+          ).join("")}
+        </div>
+      </section>
+    </div>
+
+    <div class="report-two-col">
+      <section class="report-block">
+        <div class="report-block-head">
+          <span>04</span>
+          <strong>状态与路径规则</strong>
+        </div>
+        <div class="report-metrics">
+          <div><b>7</b><span>LTO 状态字典</span></div>
+          <div><b>${statusRuleCount}</b><span>状态触发规则</span></div>
+          <div><b>${routeCount}</b><span>04-07 路径规则</span></div>
+        </div>
+        <p class="report-note">业务不是机械直线，04-07 已纳入同步报价、直接进订单、返回需求、暂停跟进等真实跳转。</p>
+      </section>
+
+      <section class="report-block">
+        <div class="report-block-head">
+          <span>05</span>
+          <strong>诊断结论</strong>
+        </div>
+        <div class="report-kpi-grid">
+          ${REPORT_DIAGNOSIS.summary.map(
+            (item) => `
+              <div>
+                <b>${item.value}</b>
+                <span>${item.label}</span>
+                <p>${item.note}</p>
+              </div>
+            `
+          ).join("")}
+        </div>
+      </section>
+    </div>
+
+    <div class="report-two-col">
+      <section class="report-block">
+        <div class="report-block-head">
+          <span>06</span>
+          <strong>优先痛点</strong>
+        </div>
+        <ul class="report-list">
+          ${REPORT_DIAGNOSIS.hotIssues.map((item) => `<li>${item}</li>`).join("")}
+        </ul>
+      </section>
+
+      <section class="report-block">
+        <div class="report-block-head">
+          <span>07</span>
+          <strong>优化方向</strong>
+        </div>
+        <ul class="report-list">
+          ${REPORT_DIAGNOSIS.improvement.map((item) => `<li>${item}</li>`).join("")}
+        </ul>
+      </section>
+    </div>
+
+    <section class="report-block">
+      <div class="report-block-head">
+        <span>08</span>
+        <strong>责任边界先导，不先画完整泳道图</strong>
+      </div>
+      <div class="boundary-grid">
+        <article>
+          <b>销售 / KAM 必须保留</b>
+          <p>客户价值判断、需求质量、推荐方向、报价策略、谈判、关键客户关系。</p>
+        </article>
+        <article>
+          <b>助理 / 系统可承接</b>
+          <p>录入、表单维护、资料归档、寄样记录、标准提醒、状态看板。</p>
+        </article>
+        <article>
+          <b>产品 / 供应链支持</b>
+          <p>产品资料可信度、成本交期、吊卡色卡、打样可行性、大货风险。</p>
+        </article>
+        <article>
+          <b>负责人兜底</b>
+          <p>归属争议、风险放行、优先级取舍、跨部门机制和流程规则。</p>
+        </article>
+      </div>
+    </section>
+  `;
+}
+
+function renderLtoLevel2() {
+  const ltoParents = FLOW_NODES.filter((node) => node.stage === "LTO");
+  const activeParent = ltoParents.find((node) => node.id === activeLtoParentId) || ltoParents[0];
+  const activeGroup = LTO_LEVEL2.find((group) => group.parentId === activeParent.id) || LTO_LEVEL2[0];
+
+  ltoLevel1Nav.innerHTML = ltoParents
+    .map(
+      (node) => `
+        <button
+          type="button"
+          class="level2-nav-button ${node.id === activeParent.id ? "active" : ""}"
+          data-lto-parent="${node.id}"
+        >
+          <span>${node.id}</span>
+          <strong>${node.title}</strong>
+        </button>
+      `
+    )
+    .join("");
+
+  ltoLevel2Header.innerHTML = `
+    <h3>当前展开：${activeParent.id} · ${activeParent.title}</h3>
+    <p>${activeParent.intro}</p>
+    ${
+      activeGroup.goal
+        ? `
+          <dl class="io-grid">
+            <div>
+              <dt>目标</dt>
+              <dd>${activeGroup.goal}</dd>
+            </div>
+            <div>
+              <dt>输入</dt>
+              <dd>${activeGroup.input}</dd>
+            </div>
+            <div>
+              <dt>输出</dt>
+              <dd>${activeGroup.output}</dd>
+            </div>
+            <div>
+              <dt>交付物</dt>
+              <dd>${activeGroup.deliverable}</dd>
+            </div>
+          </dl>
+        `
+        : ""
+    }
+  `;
+
+  const activeFormNode = activeGroup.nodes.find((node) => node.id === activeFormNodeId && (node.formTemplate || node.form));
+  document.querySelector("#activeFormMount")?.remove();
+  document.querySelector("#routeRulesMount")?.remove();
+  document.querySelector("#statusTriggerMount")?.remove();
+  ltoLevel2.innerHTML = activeGroup.nodes.map(
+    (node) => `
+      <article class="level2-card ${node.id === activeFormNodeId ? "active-form" : ""}" ${node.form ? `data-form-node="${node.id}"` : ""}>
+        <span class="level2-index">${node.id}</span>
+        <h3>${node.title}</h3>
+        <p>${node.desc}</p>
+        ${
+          node.deliverable || node.form
+            ? `
+              <div class="node-artifacts">
+                ${node.deliverable ? `<span><b>交付物</b>${node.deliverable}</span>` : ""}
+                ${node.form ? `<span><b>表单</b>${node.form}</span>` : ""}
+                ${node.recordMethod ? `<span><b>记录方式</b>${node.recordMethod}</span>` : ""}
+              </div>
+            `
+            : ""
+        }
+        ${node.form ? `<button type="button" class="form-toggle">${node.id === activeFormNodeId ? "收起表单" : "查看表单"}</button>` : ""}
+      </article>
+    `
+  ).join("");
+  ltoLevel2.insertAdjacentHTML(
+    "afterend",
+    `${renderRouteRules(activeGroup)}
+    ${renderStatusTriggerRules(activeGroup)}
+    <div id="activeFormMount">${
+      activeFormNode
+        ? `${activeGroup.control?.execution?.startsWith(activeFormNode.id) ? renderControlPoint(activeGroup.control) : ""}${renderFormPrototype(activeFormNode.formTemplate || createDefaultFormTemplate(activeFormNode, activeGroup))}`
+        : ""
+    }</div>`
+  );
+}
+
+function renderStatusTriggerRules(group) {
+  const rules = LTO_STATUS_TRIGGER_RULES[group.parentId] || [];
+  if (!rules.length) return "";
+  return `
+    <section id="statusTriggerMount" class="status-trigger-panel">
+      <div class="status-trigger-head">
+        <div>
+          <span>Status Logic</span>
+          <strong>${group.parentId} 状态触发规则</strong>
+        </div>
+        <em>${rules.length} 条规则</em>
+      </div>
+      <p>定义每个状态的判断标准、下一步动作和退出条件。这里不定义责任人，责任人会在后续 RACI 阶段确认。</p>
+      <div class="status-trigger-grid">
+        ${rules
+          .map(
+            (rule) => `
+              <article class="status-trigger-card">
+                <b>${rule.status}</b>
+                <dl>
+                  <div>
+                    <dt>判断标准</dt>
+                    <dd>${rule.criteria}</dd>
+                  </div>
+                  <div>
+                    <dt>下一步动作</dt>
+                    <dd>${rule.action}</dd>
+                  </div>
+                  <div>
+                    <dt>退出条件</dt>
+                    <dd>${rule.exit}</dd>
+                  </div>
+                </dl>
+              </article>
+            `
+          )
+          .join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderRouteRules(group) {
+  const routeGroup = LTO_ROUTE_RULES[group.parentId];
+  if (!routeGroup) return "";
+  return `
+    <section id="routeRulesMount" class="route-rules-panel">
+      <div class="route-rules-head">
+        <div>
+          <span>Routing Logic</span>
+          <strong>${routeGroup.title}</strong>
+        </div>
+        <em>${routeGroup.routes.length} 条路径</em>
+      </div>
+      <p>${routeGroup.desc}</p>
+      <div class="route-rule-grid">
+        ${routeGroup.routes
+          .map(
+            (route, index) => `
+              <article class="route-rule-card">
+                <div class="route-rule-top">
+                  <span>${String(index + 1).padStart(2, "0")}</span>
+                  <strong>${route.name}</strong>
+                </div>
+                <dl>
+                  <div>
+                    <dt>触发条件</dt>
+                    <dd>${route.trigger}</dd>
+                  </div>
+                  <div>
+                    <dt>下一步</dt>
+                    <dd>${route.next}</dd>
+                  </div>
+                </dl>
+              </article>
+            `
+          )
+          .join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderControlPoint(control) {
+  return `
+    <section class="control-panel">
+      <div class="control-head">
+        <div>
+          <span>Control Point</span>
+          <strong>${control.name}</strong>
+        </div>
+        <em>${control.execution}</em>
+      </div>
+      <p class="control-question">${control.question}</p>
+      ${
+        control.paths
+          ? `
+            <div class="path-rules">
+              <h4>路径规则</h4>
+              <div>
+                ${control.paths
+                  .map(
+                    (path) => `
+                      <article>
+                        <strong>${path.name}</strong>
+                        <p>${path.desc}</p>
+                      </article>
+                    `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          `
+          : ""
+      }
+      <div class="control-grid">
+        <div>
+          <h4>放行条件</h4>
+          <ul>${control.gate.map((item) => `<li>${item}</li>`).join("")}</ul>
+        </div>
+        <div>
+          <h4>不通过处理</h4>
+          <ul>${control.fail.map((item) => `<li>${item}</li>`).join("")}</ul>
+        </div>
+        <div>
+          <h4>字段体现</h4>
+          <div class="token-list">${control.fields.map((item) => `<span>${item}</span>`).join("")}</div>
+        </div>
+        <div>
+          <h4>状态体现</h4>
+          <div class="token-list">${control.states.map((item) => `<span>${item}</span>`).join("")}</div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderDeliverableTemplate(template) {
+  return `
+    <section class="template-panel">
+      <div class="template-head">
+        <div>
+          <span>Deliverable Template</span>
+          <strong>${template.name}</strong>
+        </div>
+      </div>
+      <p>${template.purpose}</p>
+      <div class="template-sections">
+        ${template.sections
+          .map(
+            (section) => `
+              <article>
+                <h4>${section.title}</h4>
+                <div class="token-list">${section.fields.map((field) => `<span>${field}</span>`).join("")}</div>
+              </article>
+            `
+          )
+          .join("")}
+      </div>
+      <div class="template-extra">
+        <div>
+          <h4>建议状态值</h4>
+          <div class="token-list">${template.states.map((state) => `<span>${state}</span>`).join("")}</div>
+        </div>
+        <div>
+          <h4>AI Agent 可介入点</h4>
+          <ul>${template.agents.map((agent) => `<li>${agent}</li>`).join("")}</ul>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderFormPrototype(template) {
+  return `
+    <section class="form-prototype">
+      <div class="form-head">
+        <div>
+          <span>Form Prototype</span>
+          <strong>${template.name}</strong>
+        </div>
+      </div>
+      <p>${template.purpose}</p>
+      <div class="prototype-grid">
+        ${template.sections
+          .map(
+            (section) => `
+              <fieldset>
+                <legend>${section.title}</legend>
+                ${section.fields.map(renderMockField).join("")}
+              </fieldset>
+            `
+          )
+          .join("")}
+      </div>
+      <div class="agent-strip">
+        <h4>AI Agent 可介入点</h4>
+        <div class="token-list">${template.agents.map((agent) => `<span>${agent}</span>`).join("")}</div>
+      </div>
+    </section>
+  `;
+}
+
+function createDefaultFormTemplate(node, group) {
+  const isControlNode = group.control?.execution?.startsWith(node.id);
+  const controlFields = isControlNode ? group.control.fields.slice(0, 12) : [];
+  const baseFields = controlFields.length
+    ? controlFields.map((field) => ({ label: field, type: "input", placeholder: `填写${field}` }))
+    : [
+        { label: "记录编号", type: "auto", placeholder: "自动生成" },
+        { label: "关联客户 / 线索", type: "input", placeholder: "输入关联对象" },
+        { label: "关键内容", type: "textarea", placeholder: `记录${node.title}的关键内容` },
+        { label: "处理结果", type: "textarea", placeholder: "记录处理结果" },
+        { label: "下一步动作", type: "textarea", placeholder: "记录下一步动作" },
+        { label: "备注", type: "textarea", placeholder: "补充说明" },
+      ];
+
+  return {
+    name: node.form,
+    purpose: `用于记录「${node.id} ${node.title}」的执行结果，形成交付物：${node.deliverable}。`,
+    sections: [
+      {
+        title: isControlNode ? "放行检查字段" : "执行记录字段",
+        fields: baseFields,
+      },
+      {
+        title: "流程状态",
+        fields: [
+          { label: "当前状态", type: "select", placeholder: isControlNode ? "选择放行 / 待补充 / 不通过" : "选择处理中 / 已完成 / 待补充" },
+          { label: "完成日期", type: "input", placeholder: "YYYY-MM-DD" },
+          { label: "记录备注", type: "textarea", placeholder: "补充说明" },
+        ],
+      },
+    ],
+    agents: isControlNode
+      ? ["自动检查必填字段", "自动提示风险项", "自动生成放行结论", "自动汇总缺口信息"]
+      : ["自动提取关键信息", "自动生成记录摘要", "自动提示缺失字段", "自动关联上下游节点"],
+  };
+}
+
+function renderMockField(field) {
+  const requirement = field.requirement ? `<em class="field-requirement ${field.requirement === "必需" ? "required" : "optional"}">${field.requirement}</em>` : "";
+  if (field.type === "textarea") {
+    return `
+      <label class="mock-field wide">
+        <span>${field.label}${requirement}</span>
+        <textarea placeholder="${field.placeholder}" rows="3"></textarea>
+      </label>
+    `;
+  }
+
+  if (field.type === "radio") {
+    return `
+      <div class="mock-field wide">
+        <span>${field.label}${requirement}</span>
+        <div class="mock-options">
+          ${field.options.map((option) => `<label><input type="radio" disabled /> ${option}</label>`).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  if (field.type === "select") {
+    return `
+      <label class="mock-field">
+        <span>${field.label}${requirement}</span>
+        <select disabled>
+          <option>${field.placeholder}</option>
+        </select>
+      </label>
+    `;
+  }
+
+  return `
+    <label class="mock-field ${field.type === "auto" ? "readonly" : ""}">
+      <span>${field.label}${requirement}</span>
+      <input type="text" placeholder="${field.placeholder}" ${field.type === "auto" ? "disabled" : ""} />
+    </label>
+  `;
+}
+
+function updatePlayButton() {
+  playToggle.setAttribute("aria-pressed", String(playing));
+  playIcon.textContent = playing ? "Ⅱ" : "▶";
+  playText.textContent = playing ? "暂停流动" : "自动流动";
+}
+
+function startTimer() {
+  window.clearInterval(timerId);
+  if (!playing) return;
+  timerId = window.setInterval(() => {
+    selectedIndex = (selectedIndex + 1) % FLOW_NODES.length;
+    renderFlow();
+    renderDetail();
+  }, 1800);
+}
+
+function renderAll() {
+  renderLeadTool();
+  renderFlow();
+  renderDetail();
+  renderStageSummary();
+  renderLtoLevel2();
+  renderFinalReport();
+  updatePlayButton();
+}
+
+function openLtoLevel2(parentId = "01") {
+  level2Panel.hidden = false;
+  activeLtoParentId = parentId;
+  activeFormNodeId = parentId === "01" ? "01.3" : null;
+  renderLtoLevel2();
+  level2Panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function toggleLtoLevel2() {
+  if (level2Panel.hidden) {
+    openLtoLevel2();
+    return;
+  }
+  level2Panel.hidden = true;
+  stageSummary.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+document.addEventListener("click", (event) => {
+  const tabButton = event.target.closest("[data-tab-target]");
+  if (tabButton) {
+    appTabButtons.forEach((button) => button.classList.toggle("active", button === tabButton));
+    document.querySelectorAll(".tab-view").forEach((view) => {
+      view.classList.toggle("active", view.id === tabButton.dataset.tabTarget);
+    });
+    return;
+  }
+
+  const ltoAction = event.target.closest("[data-lto-action]");
+  if (ltoAction) {
+    const action = ltoAction.dataset.ltoAction;
+    if (action === "stage") {
+      ltoWorkspace.groupIndex = Number(ltoAction.dataset.stageIndex);
+      ltoWorkspace.activeStep = LTO_STAGE_GROUPS[ltoWorkspace.groupIndex].steps[0];
+      saveLtoWorkspace();
+      renderLeadTool();
+    }
+    if (action === "step") setActiveStep(ltoAction.dataset.stepId);
+    if (action === "prev-step") advanceLtoStep(-1);
+    if (action === "next-step") advanceLtoStep(1);
+    if (action === "select-fabric") {
+      ltoWorkspace.quote.selectedFabricIndex = Number(ltoAction.dataset.fabricIndex);
+      const selected = getSelectedFabric();
+      ltoWorkspace.quote.fabricDraft = { ...(ltoWorkspace.quote.fabricDraft || {}), ...selected };
+      applyFabricToQuote(selected);
+      saveLtoWorkspace();
+      renderLeadTool();
+    }
+    if (action === "apply-fabric-to-quote") {
+      applyFabricToQuote();
+      renderLeadTool();
+    }
+    if (action === "choose-fabric-image") {
+      document.querySelector("#fabricImageInput")?.click();
+    }
+    if (action === "parse-ocr-text") {
+      applyParsedFabric(ltoWorkspace.quote.ocrText || "");
+      saveLtoWorkspace();
+      renderLeadTool();
+    }
+    if (action === "clear-ocr") {
+      ltoWorkspace.quote.ocrText = "";
+      ltoWorkspace.quote.imagePreview = "";
+      ltoWorkspace.quote.ocrStatus = "等待上传截图";
+      saveLtoWorkspace();
+      renderLeadTool();
+    }
+    return;
+  }
+
+  const leadAction = event.target.closest("[data-lead-action]");
+  if (leadAction) {
+    if (leadAction.dataset.leadAction === "sample") {
+      fillLeadSample();
+    }
+    if (leadAction.dataset.leadAction === "clear-records") {
+      leadRecords = [];
+      saveLeadRecords();
+      renderLeadTool();
+    }
+    return;
+  }
+
+  const detailAction = event.target.closest("[data-open-lto-parent]");
+  if (detailAction) {
+    openLtoLevel2(detailAction.dataset.openLtoParent);
+    return;
+  }
+
+  const formNodeButton = event.target.closest("[data-form-node]");
+  if (formNodeButton) {
+    const nodeId = formNodeButton.dataset.formNode;
+    activeFormNodeId = activeFormNodeId === nodeId ? null : nodeId;
+    renderLtoLevel2();
+    return;
+  }
+
+  const ltoParentButton = event.target.closest("[data-lto-parent]");
+  if (ltoParentButton) {
+    activeLtoParentId = ltoParentButton.dataset.ltoParent;
+    activeFormNodeId = activeLtoParentId === "01" ? "01.3" : null;
+    renderLtoLevel2();
+    return;
+  }
+
+  const stageButton = event.target.closest(".stage-card");
+  if (stageButton) {
+    if (stageButton.dataset.stage === "LTO") toggleLtoLevel2();
+    return;
+  }
+
+  const nodeButton = event.target.closest(".node-card");
+  if (!nodeButton) return;
+  selectedIndex = Number(nodeButton.dataset.index);
+  playing = false;
+  renderAll();
+  startTimer();
+});
+
+document.addEventListener("input", (event) => {
+  const stepField = event.target.closest("[data-step-field]");
+  if (stepField) {
+    const stepId = stepField.dataset.stepId;
+    const label = stepField.dataset.stepField;
+    getStepValues(stepId)[label] = stepField.value;
+    saveLtoWorkspace();
+    return;
+  }
+
+  const quoteInput = event.target.closest("[data-lto-quote]");
+  if (quoteInput) {
+    const key = quoteInput.dataset.ltoQuote;
+    ltoWorkspace.quote[key] = quoteInput.value;
+    saveLtoWorkspace();
+    if (key === "search") renderLeadTool();
+    return;
+  }
+
+  const fabricField = event.target.closest("[data-lto-fabric-field]");
+  if (fabricField) {
+    const label = fabricField.dataset.ltoFabricField;
+    ltoWorkspace.quote.fabricDraft = ltoWorkspace.quote.fabricDraft || {};
+    ltoWorkspace.quote.fabricDraft[label] = fabricField.value;
+    saveLtoWorkspace();
+    return;
+  }
+
+  if (event.target.closest("#leadIntakeForm")) updateLeadPreview();
+});
+
+document.addEventListener("change", (event) => {
+  const imageInput = event.target.closest("#fabricImageInput");
+  if (imageInput?.files?.[0]) {
+    recognizeFabricImage(imageInput.files[0]);
+    return;
+  }
+
+  const stepField = event.target.closest("[data-step-field]");
+  if (stepField) {
+    const stepId = stepField.dataset.stepId;
+    const label = stepField.dataset.stepField;
+    getStepValues(stepId)[label] = stepField.value;
+    saveLtoWorkspace();
+    return;
+  }
+
+  if (event.target.closest("#leadIntakeForm")) updateLeadPreview();
+});
+
+document.addEventListener("paste", (event) => {
+  if (!event.target.closest("[data-lto-dropzone]") && !event.target.closest(".fabric-ocr-panel")) return;
+  const file = [...(event.clipboardData?.items || [])]
+    .find((item) => item.type.startsWith("image/"))
+    ?.getAsFile();
+  if (file) recognizeFabricImage(file);
+});
+
+document.addEventListener("dragover", (event) => {
+  if (!event.target.closest("[data-lto-dropzone]")) return;
+  event.preventDefault();
+});
+
+document.addEventListener("drop", (event) => {
+  if (!event.target.closest("[data-lto-dropzone]")) return;
+  event.preventDefault();
+  const file = [...(event.dataTransfer?.files || [])].find((item) => item.type.startsWith("image/"));
+  if (file) recognizeFabricImage(file);
+});
+
+document.addEventListener("reset", (event) => {
+  if (event.target.id === "leadIntakeForm") {
+    window.setTimeout(updateLeadPreview, 0);
+  }
+});
+
+document.addEventListener("submit", (event) => {
+  if (event.target.id !== "leadIntakeForm") return;
+  event.preventDefault();
+
+  const draft = getLeadDraft(event.target);
+  const evaluation = evaluateLead(draft);
+  const record = {
+    id: makeLeadId(),
+    createdAt: new Date().toLocaleString("zh-CN", { hour12: false }),
+    ...draft,
+    status: evaluation.status === "可入池" ? "已入池" : evaluation.status,
+    statusTone: evaluation.tone,
+    missing: evaluation.missing,
+    duplicateId: evaluation.duplicate?.id || "",
+  };
+
+  leadRecords.push(record);
+  saveLeadRecords();
+  renderLeadTool();
+});
+
+backToLevel1.addEventListener("click", () => {
+  level2Panel.hidden = true;
+  stageSummary.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+playToggle.addEventListener("click", () => {
+  playing = !playing;
+  renderAll();
+  startTimer();
+});
+
+assertFlowData();
+renderNeuralField();
+renderAll();
+startTimer();

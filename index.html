@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LTO 工具工作台</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="neuralField" class="neural-field" aria-hidden="true"></div>
+    <main class="page-shell">
+      <header class="hero-panel">
+        <div>
+          <div class="pill">睿程上海外贸部 · LTO Workspace</div>
+          <h1>LTO 工具工作台</h1>
+          <p>
+            从蓝图开始，一环一环把流程节点做成可录入、可判断、可测试、可沉淀的业务工具。当前先完成 01 线索进入。
+          </p>
+        </div>
+        <button id="playToggle" class="play-button" type="button" aria-pressed="true">
+          <span id="playIcon">Ⅱ</span>
+          <span id="playText">暂停流动</span>
+        </button>
+      </header>
+
+      <nav class="workspace-tabs" aria-label="LTO 工作区标签">
+        <button class="app-tab-button active" type="button" data-tab-target="tab-lead-intake">LTO 工具</button>
+        <button class="app-tab-button" type="button" data-tab-target="tab-blueprint">蓝图</button>
+      </nav>
+
+      <section id="tab-lead-intake" class="tab-view active" aria-label="01 线索进入工具">
+        <div id="leadTool"></div>
+      </section>
+
+      <section id="tab-blueprint" class="tab-view" aria-label="LTO 蓝图">
+        <section class="main-grid" aria-label="流程地图">
+          <section class="flow-board">
+            <div class="board-head">
+              <div>
+                <h2>流程总览</h2>
+                <p>横向滚动查看完整流程。建议先确认节点顺序，再进入二级流程拆解。</p>
+              </div>
+              <span class="count-pill">14个一级节点</span>
+            </div>
+
+            <div class="flow-scroll">
+              <div id="flowContent" class="flow-content"></div>
+            </div>
+          </section>
+
+          <aside id="detailPanel" class="detail-panel" aria-live="polite"></aside>
+        </section>
+
+        <section id="stageSummary" class="stage-summary" aria-label="阶段说明"></section>
+
+        <section id="level2Panel" class="next-step-panel" aria-label="二级流程拆解" hidden>
+          <div class="next-step-head">
+            <div>
+              <div class="pill">Step 2 · 二级流程图</div>
+              <h2>LTO 二级流程拆解</h2>
+              <p>点击 01-07 任一一级节点，只展开它下面挂载的二级流程。这里仍然只看流程怎么流动，不分析责任、耗时、痛点和组织分工。</p>
+            </div>
+            <button id="backToLevel1" class="ghost-button" type="button">返回一级流程</button>
+          </div>
+          <div class="process-note">
+            <div>
+              <strong>LTO 边界</strong>
+              <p>从线索进入开始，到内部订单合同模板完成、订单交接资料包具备移交条件为止。</p>
+            </div>
+            <div>
+              <strong>04 / 05 / 06 关系</strong>
+              <p>04 用推荐方案、吊卡、色卡确认产品方向；05 基于历史与当前条件形成报价策略；06 通过打板、散剪、测试确认大货可行性。</p>
+            </div>
+          </div>
+          <div id="ltoLevel1Nav" class="level2-nav" aria-label="LTO 一级节点"></div>
+          <div id="ltoLevel2Header" class="level2-current"></div>
+          <div id="ltoLevel2" class="level2-flow"></div>
+        </section>
+
+        <section id="finalReport" class="final-report-panel" aria-label="LTO 最终成果包"></section>
+      </section>
+    </main>
+
+    <script src="fabric-data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
