@@ -1851,6 +1851,13 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+.workspace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
 .lead-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(86px, 1fr));
@@ -2292,6 +2299,7 @@ h1 {
 }
 
 .workflow-form-head > strong,
+.workflow-head-actions > strong,
 .pricing-head > strong {
   flex: 0 0 auto;
   max-width: 260px;
@@ -2303,17 +2311,109 @@ h1 {
   line-height: 1.35;
 }
 
+.workflow-head-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 10px;
+  max-width: 380px;
+  flex-wrap: wrap;
+}
+
+.required-focus-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid rgba(15, 143, 131, 0.18);
+  border-radius: var(--radius-md);
+  background: #f4fbfa;
+  color: #365661;
+}
+
+.required-focus-strip strong {
+  flex: 0 0 auto;
+  color: #0d6670;
+}
+
+.required-focus-strip span {
+  flex: 1 1 auto;
+  min-width: 160px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
 .workflow-note-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  margin-bottom: 16px;
+  margin-top: 12px;
 }
 
 .workflow-note-grid article {
   padding: 12px;
   border-radius: var(--radius-md);
   background: #f7fbfb;
+}
+
+.common-collapse {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid rgba(47, 115, 255, 0.16);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.76);
+}
+
+.common-collapse summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 900;
+}
+
+.common-collapse summary::-webkit-details-marker {
+  display: none;
+}
+
+.common-collapse summary::after {
+  content: "+";
+  display: inline-grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.common-collapse[open] summary::after {
+  content: "-";
+}
+
+.common-collapse summary span {
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 950;
+}
+
+.common-collapse summary strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.workflow-context-panel {
+  background: #fbfdfd;
 }
 
 .workflow-form-sections {
@@ -2357,6 +2457,14 @@ h1 {
   font-style: normal;
 }
 
+.workflow-empty {
+  margin: 0;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: #f7fbfb;
+  color: var(--muted);
+}
+
 .workflow-field input,
 .workflow-field select,
 .workflow-field textarea,
@@ -2393,12 +2501,262 @@ h1 {
   box-shadow: var(--shadow-sm);
 }
 
+.workflow-modal-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(9, 19, 26, 0.42);
+}
+
+.workflow-modal-card {
+  width: min(1040px, 100%);
+  max-height: min(86vh, 900px);
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: var(--radius-lg);
+  background: #f8fbfb;
+  box-shadow: 0 26px 80px rgba(10, 28, 36, 0.28);
+}
+
+.workflow-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.workflow-modal-head span,
+.contract-map-panel span {
+  color: var(--teal);
+  font-size: 12px;
+  font-weight: 950;
+}
+
+.workflow-modal-head h3,
+.contract-map-panel h4 {
+  margin: 4px 0 0;
+}
+
+.workflow-modal-head p,
+.contract-map-panel p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.icon-close {
+  display: inline-grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.modal-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.modal-counts span {
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: #eaf8f8;
+  color: #0d6670;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.contract-map-panel {
+  margin-bottom: 14px;
+  padding: 14px;
+  border: 1px solid rgba(15, 143, 131, 0.16);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+}
+
+.contract-map-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.contract-map-list article {
+  padding: 11px;
+  border: 1px solid rgba(16, 24, 32, 0.08);
+  border-radius: var(--radius-sm);
+  background: #fbfdfd;
+}
+
+.contract-map-list strong,
+.contract-map-list span {
+  display: block;
+}
+
+.contract-map-list strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.contract-map-list span {
+  margin-top: 5px;
+}
+
+.supplemental-sections {
+  padding-top: 2px;
+}
+
 .pricing-module {
   margin: 16px 0;
   padding: 16px;
   border: 1px solid rgba(15, 143, 131, 0.2);
   border-radius: var(--radius-lg);
   background: #f7fcfb;
+}
+
+.step-capture-module {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid rgba(47, 115, 255, 0.18);
+  border-radius: var(--radius-lg);
+  background: #f7fbff;
+}
+
+.step-capture-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 14px 0;
+}
+
+.step-capture-head span {
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 950;
+}
+
+.step-capture-head h4 {
+  margin: 3px 0 0;
+}
+
+.step-capture-head p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.ai-interface-panel {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid rgba(47, 115, 255, 0.16);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.ai-interface-panel summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.ai-interface-panel summary span {
+  color: var(--blue);
+  font-size: 12px;
+}
+
+.ai-interface-panel p {
+  margin: 10px 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.ai-interface-actions {
+  margin-bottom: 10px;
+}
+
+.llm-payload-preview {
+  width: 100%;
+  min-height: 150px;
+  border: 1px solid rgba(16, 24, 32, 0.14);
+  border-radius: 10px;
+  background: #ffffff;
+  color: #263f4b;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  padding: 10px;
+  resize: vertical;
+}
+
+.capture-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(220px, 0.8fr) minmax(320px, 1fr);
+  gap: 12px;
+}
+
+.capture-guide,
+.capture-textbox {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid rgba(16, 24, 32, 0.08);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+}
+
+.capture-guide strong {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.capture-guide div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.capture-guide span {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: #1f4ca8;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.step-dropzone {
+  background: #f3f7ff;
+  border-color: rgba(47, 115, 255, 0.28);
+}
+
+.capture-textbox textarea {
+  width: 100%;
+  min-height: 132px;
+  border: 1px solid rgba(16, 24, 32, 0.14);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+  padding: 10px 12px;
+  resize: vertical;
 }
 
 .pricing-grid {
@@ -2551,7 +2909,9 @@ h1 {
   .lead-command,
   .lead-grid,
   .workflow-layout,
-  .pricing-grid {
+  .pricing-grid,
+  .capture-grid,
+  .contract-map-list {
     grid-template-columns: 1fr;
   }
 
@@ -2620,14 +2980,39 @@ h1 {
   }
 
   .workflow-form-head,
+  .workflow-head-actions,
+  .required-focus-strip,
+  .common-collapse summary,
   .pricing-head,
+  .step-capture-head,
+  .workflow-modal-head,
   .workflow-footer {
     display: grid;
   }
 
   .workflow-form-head > strong,
+  .workflow-head-actions > strong,
   .pricing-head > strong {
     max-width: none;
+  }
+
+  .workflow-head-actions {
+    max-width: none;
+    justify-content: stretch;
+  }
+
+  .common-collapse summary strong {
+    text-align: left;
+  }
+
+  .workflow-modal-shell {
+    padding: 10px;
+    align-items: end;
+  }
+
+  .workflow-modal-card {
+    max-height: 92vh;
+    padding: 14px;
   }
 
   .final-report-head,

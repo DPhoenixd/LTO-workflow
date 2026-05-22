@@ -418,6 +418,20 @@ const LTO_LEVEL2 = [
               ],
             },
             {
+              title: "合同主体结构（来自正式订单合同）",
+              fields: [
+                { label: "终端客户", type: "input", placeholder: "End Customer", requirement: "可后补" },
+                { label: "下单主体 / 指定主体", type: "input", placeholder: "Ordering Party / Nominating Party", requirement: "可后补" },
+                { label: "付款主体", type: "input", placeholder: "Paying Party", requirement: "可后补" },
+                { label: "收货主体", type: "input", placeholder: "Consignee / Ship To", requirement: "可后补" },
+                { label: "信用归属主体", type: "input", placeholder: "Credit Assigned To", requirement: "可后补" },
+                { label: "开票对象", type: "input", placeholder: "Invoice To", requirement: "可后补" },
+                { label: "信用额度", type: "input", placeholder: "如 USD 100,000", requirement: "可后补" },
+                { label: "账期额度", type: "input", placeholder: "如 USD 70,000 / 30 Days", requirement: "可后补" },
+                { label: "主体关系说明", type: "textarea", placeholder: "说明终端客户、下单、付款、收货和授信主体之间的关系", requirement: "可后补" },
+              ],
+            },
+            {
               title: "客户信息：采购潜力",
               fields: [
                 { label: "采购场景", type: "input", placeholder: "输入采购场景", requirement: "必需" },
@@ -869,6 +883,9 @@ const LTO_LEVEL2 = [
                 { label: "报价数量", type: "input", placeholder: "输入数量 / MOQ / MCQ", requirement: "必需" },
                 { label: "币种", type: "select", placeholder: "USD / RMB / VND / 其他", requirement: "必需" },
                 { label: "报价版本", type: "input", placeholder: "V1 / V2 / V3", requirement: "可后补" },
+                { label: "交货地点 / 目的港", type: "input", placeholder: "Destination / Delivery Place", requirement: "可后补" },
+                { label: "是否分批", type: "radio", options: ["是", "否", "待确认"], requirement: "可后补" },
+                { label: "要求ETD / ETA", type: "input", placeholder: "如 ETD: 2026-05-20 / ETA: 2026-05-30", requirement: "可后补" },
               ],
             },
             {
@@ -900,6 +917,8 @@ const LTO_LEVEL2 = [
                 { label: "汇率风险", type: "input", placeholder: "记录汇率假设或风险", requirement: "可后补" },
                 { label: "付款方式", type: "input", placeholder: "TT / LC / OA / 账期", requirement: "必需" },
                 { label: "贸易条款", type: "input", placeholder: "FOB / CIF / EXW 等", requirement: "必需" },
+                { label: "付款节点明细", type: "textarea", placeholder: "定金 / 船款 / 尾款比例、触发条件、赊账天数", requirement: "可后补" },
+                { label: "预计账期占用金额", type: "input", placeholder: "Expected AR Exposure", requirement: "可后补" },
                 { label: "是否需要审批", type: "radio", options: ["不需要", "需要", "待判断"], requirement: "必需" },
               ],
             },
@@ -1030,6 +1049,9 @@ const LTO_LEVEL2 = [
                 { label: "样品编号", type: "input", placeholder: "记录样品编号", requirement: "必需" },
                 { label: "样品版本", type: "input", placeholder: "V1 / V2 / V3", requirement: "可后补" },
                 { label: "样品完成日期", type: "input", placeholder: "YYYY-MM-DD", requirement: "可后补" },
+                { label: "头缸版数量", type: "input", placeholder: "First Batch Qty，如 300 M / Color", requirement: "可后补" },
+                { label: "外测送版数量", type: "input", placeholder: "External Testing Sample Qty", requirement: "可后补" },
+                { label: "船样数量", type: "input", placeholder: "Shipment Sample Qty", requirement: "可后补" },
               ],
             },
             {
@@ -1170,6 +1192,8 @@ const LTO_LEVEL2 = [
                 { label: "客户PO号", type: "input", placeholder: "输入PO号或待补标记", requirement: "必需" },
                 { label: "PI / 合同编号", type: "input", placeholder: "输入PI或合同编号", requirement: "必需" },
                 { label: "内部订单合同模板", type: "radio", options: ["已生成", "待生成", "需修改"], requirement: "必需" },
+                { label: "内部合同号", type: "input", placeholder: "Internal Contract No.", requirement: "可后补" },
+                { label: "制单日期", type: "input", placeholder: "Created Date", requirement: "可后补" },
                 { label: "订单版本", type: "input", placeholder: "V1 / V2 / V3", requirement: "可后补" },
               ],
             },
@@ -1180,8 +1204,26 @@ const LTO_LEVEL2 = [
                 { label: "颜色数量", type: "textarea", placeholder: "颜色、色号、数量、单位", requirement: "必需" },
                 { label: "价格", type: "input", placeholder: "最终成交价、币种、单位", requirement: "必需" },
                 { label: "交期", type: "input", placeholder: "客户要求交期 / 内部可交期", requirement: "必需" },
+                { label: "订单总金额", type: "input", placeholder: "Total Amount", requirement: "可后补" },
+                { label: "计价单位", type: "input", placeholder: "Pricing Unit，如 USD/KG", requirement: "可后补" },
+                { label: "Article No.", type: "input", placeholder: "行项目 Article No.", requirement: "可后补" },
+                { label: "Style No.", type: "input", placeholder: "客户款号 / 内部款号", requirement: "可后补" },
+                { label: "HS Code", type: "input", placeholder: "海关编码", requirement: "可后补" },
                 { label: "包装要求", type: "textarea", placeholder: "包装、唛头、卷长等", requirement: "可后补" },
                 { label: "测试要求", type: "textarea", placeholder: "测试项目、标准、报告要求", requirement: "可后补" },
+              ],
+            },
+            {
+              title: "合同主体与发票信息",
+              fields: [
+                { label: "终端客户", type: "input", placeholder: "End Customer", requirement: "可后补" },
+                { label: "下单主体 / 指定主体", type: "input", placeholder: "Ordering Party / Nominating Party", requirement: "可后补" },
+                { label: "付款主体", type: "input", placeholder: "Paying Party", requirement: "可后补" },
+                { label: "收货主体", type: "input", placeholder: "Consignee / Ship To", requirement: "可后补" },
+                { label: "信用归属主体", type: "input", placeholder: "Credit Assigned To", requirement: "可后补" },
+                { label: "开票对象", type: "input", placeholder: "Invoice To", requirement: "可后补" },
+                { label: "发票品名", type: "input", placeholder: "Invoice Description", requirement: "可后补" },
+                { label: "是否需要原产地证", type: "radio", options: ["是", "否", "待确认"], requirement: "可后补" },
               ],
             },
             {
@@ -1190,7 +1232,26 @@ const LTO_LEVEL2 = [
                 { label: "付款方式", type: "input", placeholder: "定金、尾款、账期、LC、OA等", requirement: "必需" },
                 { label: "贸易条款", type: "input", placeholder: "FOB / CIF / EXW 等", requirement: "必需" },
                 { label: "收款节点", type: "textarea", placeholder: "定金、尾款、账期提醒节点", requirement: "必需" },
+                { label: "要求ETD / ETA", type: "input", placeholder: "Required ETD / ETA", requirement: "可后补" },
+                { label: "交货地点 / 目的港", type: "input", placeholder: "Destination / Delivery Place", requirement: "可后补" },
+                { label: "是否分批", type: "radio", options: ["是", "否", "待确认"], requirement: "可后补" },
+                { label: "本单预计占用账期金额", type: "input", placeholder: "Expected AR Exposure", requirement: "可后补" },
+                { label: "本单授信占用", type: "input", placeholder: "Credit Utilized", requirement: "可后补" },
+                { label: "本单账期", type: "input", placeholder: "Days Used", requirement: "可后补" },
+                { label: "回款关联主键", type: "input", placeholder: "Collection Reference", requirement: "可后补" },
                 { label: "特殊条款", type: "textarea", placeholder: "客户特殊要求或合同条款", requirement: "可后补" },
+              ],
+            },
+            {
+              title: "OTC交付移交信息",
+              fields: [
+                { label: "订单短溢装", type: "input", placeholder: "Tolerance，如 10%", requirement: "可后补" },
+                { label: "每色短溢装推荐规则", type: "textarea", placeholder: "101-300KG +/-15KG；301-1000KG +/-5%；1001KG以上 +/-3%", requirement: "可后补" },
+                { label: "唛头信息", type: "textarea", placeholder: "PO No. / Style No. / Color / Roll No. / Made in China / 客户要求", requirement: "可后补" },
+                { label: "送货地", type: "input", placeholder: "Forwarder Warehouse / Port Warehouse", requirement: "可后补" },
+                { label: "货代信息", type: "textarea", placeholder: "货代公司、联系人、电话、邮箱、送仓地址、SO号、装运港", requirement: "可后补" },
+                { label: "订单摘要", type: "textarea", placeholder: "Customer Order Summary", requirement: "可后补" },
+                { label: "内部执行备注", type: "textarea", placeholder: "价格、门幅、克重、成分及包装方式按最终确认版本执行", requirement: "可后补" },
               ],
             },
             {
@@ -1871,18 +1932,254 @@ const LTO_STAGE_GROUPS = [
   { id: "sample", title: "06-07 样品与订单", desc: "样品推进、订单确认、移交OTC", steps: ["06", "07"] },
 ];
 
+const CONTRACT_FIELD_MAP = {
+  "02": [
+    { field: "终端客户 / End Customer", source: "合同 Section 02", note: "识别真实终端客户和订单链路，可后补。" },
+    { field: "下单主体 / 指定主体", source: "合同 Section 02", note: "用于区分谁指定、谁下单。" },
+    { field: "付款主体 / 信用归属主体", source: "合同 Section 02", note: "后续授信、账期和付款风险判断的基础。" },
+    { field: "收货主体 / 开票对象", source: "合同 Section 02", note: "通常在订单确认或OTC前补齐。" },
+  ],
+  "05": [
+    { field: "贸易条款 / Incoterm", source: "合同 Section 03", note: "报价阶段必须明确成本与风险边界。" },
+    { field: "币种 / Currency", source: "合同 Section 03", note: "报价单、PI和合同口径需一致。" },
+    { field: "付款节点 / Payment Schedule", source: "合同 Section 03", note: "报价可先形成草案，订单确认时固化。" },
+    { field: "目的港 / ETD-ETA / 分批", source: "合同 Section 03", note: "影响运费、交期和风险，先作为后补项。" },
+  ],
+  "06": [
+    { field: "头缸版 / 外测送版 / 船样数量", source: "合同 Section 06", note: "样品到大货前确认样的执行准备。" },
+    { field: "测试要求 / TDS / 报告链接", source: "合同 Section 06", note: "样品确认阶段应沉淀，OTC执行时沿用。" },
+  ],
+  "07": [
+    { field: "内部合同号 / 客户PO / PI编号", source: "合同 Section 01", note: "LTO订单确认阶段必须核对。" },
+    { field: "行项目 Article / Style / HS Code", source: "合同 Section 05", note: "移交OTC前需要形成可执行明细。" },
+    { field: "订单金额 / 计价单位 / 发票品名", source: "合同 Section 05-06", note: "合同、发票和系统导入口径要一致。" },
+    { field: "短溢装 / 包装 / 唛头 / 原产地证", source: "合同 Section 06", note: "LTO收集，OTC履约时继续完善。" },
+    { field: "实际出货/收款/成本/毛利/复盘", source: "合同 Section 07-08", note: "归入OTC完成后和RTR复盘，不作为LTO必填。" },
+  ],
+};
+
+const CORE_REQUIRED_FIELDS = {
+  "01": ["线索名称 / 客户名称", "国家 / 区域", "联系方式 / 联系渠道", "线索来源", "进入日期", "初步需求一句话", "最小信息结论"],
+  "02": ["客户名称", "国家 / 区域", "联系方式", "客户来源线索编号", "客户类型", "客户角色", "采购场景", "目标品类", "客户等级", "跟进策略", "是否进入需求确认"],
+  "03": ["客户名称", "开发季节", "目标品类", "数量", "价格带 / 目标价", "认证要求", "测试标准", "客户品质标准", "需求确认结论", "是否进入产品推荐"],
+  "04": ["客户名称", "需求编号 / 项目编号", "推荐日期", "推荐方向", "推荐产品清单", "核心产品参数", "报价路径", "是否具备报价基础", "下一步动作"],
+  "05": ["客户名称", "报价产品 / 款号", "客户目标价", "报价数量", "币种", "当前成本", "预计交期", "供应可行性", "付款方式", "贸易条款", "报价策略", "报价有效期", "是否可报价", "下一步动作"],
+  "06": ["客户名称", "产品 / 款号", "打板 / 散剪类型", "样品编号", "测试结果", "客户是否认可", "大货风险点", "是否可大货", "是否可进入订单确认", "后续动作"],
+  "07": ["客户名称", "客户PO号", "PI / 合同编号", "内部订单合同模板", "产品规格", "颜色数量", "价格", "交期", "付款方式", "贸易条款", "收款节点", "样品确认结果", "订单交接资料包", "是否可进入订单交接", "下一步动作"],
+};
+
+const LTO_DEMO_PRESET = {
+  forms: {
+    "01": {
+      "线索编号": "LTO-DEMO-20260522-001",
+      "线索名称 / 客户名称": "越南运动服面料开发询盘",
+      "公司名称": "Vina Active Garment Co., Ltd.",
+      "国家 / 区域": "越南 / 胡志明",
+      "联系人姓名": "Linh Nguyen",
+      "联系方式 / 联系渠道": "WhatsApp +84 900 000 000 / linh@example.com",
+      "线索来源": "展会",
+      "进入日期": "2026-05-22",
+      "初步需求一句话": "客户寻找运动上衣用弹力天丝针织面料，要求柔软、透气、可做 24#、25#、26#、29# 色号，目标价中档。",
+      "附件 / 图片 / 样品信息": "报价截图、展会名片、客户样衣照片",
+      "最小信息结论": "可继续判断",
+      "检查结果": "未发现重复",
+      "重复处理建议": "新建",
+      "历史归属": "无历史归属",
+      "归属确认结果": "无归属",
+      "处理结果": "可入池",
+      "线索状态": "已入池 / 待分配 / 已认领",
+      "下一步动作": "进入 02 客户识别，判断客户类型、采购潜力和跟进策略。",
+    },
+    "02": {
+      "客户名称": "越南运动服面料开发询盘",
+      "公司名称": "Vina Active Garment Co., Ltd.",
+      "国家 / 区域": "越南 / 胡志明",
+      "联系人": "Linh Nguyen",
+      "联系方式": "WhatsApp +84 900 000 000 / linh@example.com",
+      "客户官网 / 社媒链接": "待补充",
+      "客户来源线索编号": "LTO-DEMO-20260522-001",
+      "客户类型": "成衣厂",
+      "客户角色": "直接采购",
+      "判断依据": "客户提供运动上衣样衣照片和面料参数，沟通内容集中在大货可行性、价格、交期和测试要求。",
+      "采购场景": "运动服上衣开发，可能用于越南本地成衣厂打样和小批量试单。",
+      "目标市场": "越南 / 东南亚运动休闲市场",
+      "目标品类": "运动上衣 / 弹力针织面料",
+      "预计采购频率": "中",
+      "预计订单规模": "试单 300KG，稳定后 1000KG+",
+      "价格敏感度": "中",
+      "品质要求等级": "中高",
+      "合作潜力判断": "需求清晰，有样衣参考，若报价和样品反馈顺利可进入试单。",
+      "客户等级": "A 重点跟进",
+      "分级依据": "客户需求真实、品类匹配、目标数量具备后续放大空间。",
+      "匹配度判断": "高",
+      "风险标记": "首次合作，付款和样品确认需前置。",
+      "跟进策略": "重点跟进",
+      "响应优先级": "高",
+      "是否进入需求确认": "是",
+      "放行结果": "进入需求确认",
+      "放行依据": "客户身份、采购场景、目标品类和初步需求已明确。",
+    },
+    "03": {
+      "客户名称": "越南运动服面料开发询盘",
+      "需求来源": "2026 上海面料展后续沟通",
+      "开发季节": "2026 Q3",
+      "用途 / 场景": "运动上衣 / 轻量训练服",
+      "目标品类": "天丝弹力针织面料",
+      "目标市场": "越南 / 东南亚",
+      "价格带 / 目标价格": "客户希望控制在中档价位，参考净布米价 31.8-32.5 元/米。",
+      "成分": "93.5%莱赛尔 6.5%氨纶",
+      "克重": "190±5",
+      "幅宽": "170CM±5CM",
+      "手感": "柔软、垂感好、适合贴身运动服",
+      "功能": "透气、弹力、亲肤",
+      "颜色": "24#、25#、26#、29#，另关注 2# 黑色",
+      "数量": "试单 300KG，后续 1000KG+",
+      "交期": "样品 3-5 天，大货 20-25 天，需结合色号确认。",
+      "测试标准": "克重、幅宽、缩水、色牢度、起毛起球基础测试",
+      "必须确认条件": "成分、幅宽、克重、色号、大货价、净布米价、交期、样品反馈",
+      "非必须确认条件": "包装、吊牌、最终测试项目可在订单前补齐",
+      "缺口项": "客户最终目标价、付款方式、是否需要第三方测试",
+      "需求版本": "V1",
+      "需求确认结论": "需求已确认，可进入产品推荐。",
+      "是否进入产品推荐": "是",
+    },
+    "04": {
+      "客户名称": "越南运动服面料开发询盘",
+      "推荐方向": "现有面料优先，匹配 6359 极品奥地利兰精天丝。",
+      "候选产品": "6359 极品奥地利兰精天丝；色号 24#、25#、26#、29#；备选 2# 黑色。",
+      "推荐理由": "成分、克重、幅宽和客户运动上衣需求匹配；现有面料库有价格和色号数据。",
+      "推荐产品 / 款号": "6359 · 极品奥地利兰精天丝",
+      "推荐方案": "先发送报价单和色卡图，客户认可后安排散剪或样品寄送。",
+      "吊卡 / 色卡准备": "准备 24#、25#、26#、29# 色卡；如无库存需剪布。",
+      "客户方向反馈": "待客户确认颜色与手感方向。",
+      "是否具备报价基础": "是",
+      "下一步动作": "进入 05 报价，基于现有面料库形成报价策略。",
+    },
+    "05": {
+      "客户名称": "越南运动服面料开发询盘",
+      "报价产品 / 款号": "6359 · 极品奥地利兰精天丝",
+      "客户目标价": "中档价位，参考净布米价 31.8-32.5 元/米。",
+      "报价数量": "试单 300KG / 大货 1000KG+",
+      "币种": "RMB",
+      "报价版本": "V1",
+      "历史报价": "大货价 96.7元/公斤",
+      "历史成交价": "净布米价 31.8元/米",
+      "历史毛利": "待根据成本核算",
+      "历史异常记录": "无历史异常，首次客户需确认付款和交期风险。",
+      "历史校对结论": "匹配面料 6359 极品奥地利兰精天丝，品质合格品，色号 24#、25#、26#、29#。",
+      "当前成本": "净布价 98.6元/公斤",
+      "测试成本": "基础测试待确认",
+      "包装成本": "常规包装",
+      "物流成本": "按 FOB 上海另计",
+      "预计交期": "20-25 天",
+      "供应可行性": "可供应",
+      "目标毛利": "按公司报价底线核算",
+      "最低毛利底线": "待负责人确认",
+      "汇率风险": "如转 USD 报价需锁定汇率有效期",
+      "付款方式": "TT 30% deposit, 70% before shipment",
+      "贸易条款": "FOB Shanghai",
+      "是否需要审批": "待判断",
+      "报价策略": "参考现有面料库：大货价 96.7元，净布价 98.6元，净布米价 31.8元/米，散剪价 43.5元/米。",
+      "谈判空间": "先按标准价输出，若数量达到 1000KG+ 再评估让价。",
+      "报价有效期": "7 天",
+      "是否可报价": "可报价",
+      "下一步动作": "输出报价单并等待客户反馈，认可后进入 06 样品推进。",
+    },
+    "06": {
+      "客户名称": "越南运动服面料开发询盘",
+      "产品 / 款号": "6359 · 极品奥地利兰精天丝",
+      "打板 / 散剪类型": "散剪",
+      "样品编号": "SMP-6359-24-29",
+      "样品版本": "V1",
+      "样品完成日期": "待安排",
+      "品质标准": "成分 93.5%莱赛尔 6.5%氨纶，幅宽 170CM±5CM，克重 190±5。",
+      "内部质量评语": "现有数据完整，需确认色卡库存和散剪可行性。",
+      "内部质地评语": "适合运动上衣，需客户确认手感和垂感。",
+      "手感 / 颜色 / 风格评语": "优先 24#、25#、26#、29#，黑色 2# 可作为备选。",
+      "工艺可行性": "可行",
+      "测试要求": "克重、幅宽、缩水、色牢度、起毛起球。",
+      "测试结果": "待测试或引用现有 TDS。",
+      "TDS资料": "待整理",
+      "寄样记录": "待寄样",
+      "客户外部评语": "待客户反馈。",
+      "客户是否认可": "待反馈",
+      "大货风险点": "首次合作；色号、付款方式、交期和测试要求需前置确认。",
+      "是否可大货": "有条件可大货",
+      "放行条件": "客户认可样品且付款条款确认。",
+      "是否可进入订单确认": "待补充",
+      "后续动作": "寄样并收集客户反馈，通过后进入 07 订单确认。",
+    },
+    "07": {
+      "客户名称": "越南运动服面料开发询盘",
+      "产品规格": "6359 极品奥地利兰精天丝；93.5%莱赛尔 6.5%氨纶；170CM±5CM；190±5。",
+      "颜色数量": "24#、25#、26#、29#；试单 300KG，后续 1000KG+。",
+      "价格": "按 05 报价 V1 执行，报价有效期 7 天。",
+      "交期": "20-25 天，按定金和色号确认后计算。",
+      "付款方式": "TT 30% deposit, 70% before shipment",
+      "贸易条款": "FOB Shanghai",
+      "样品确认结果": "待客户反馈",
+      "大货一致性确认": "以确认样和色卡为准",
+      "PO / PI / 合同核对": "待客户 PO 或 PI 草稿",
+      "订单风险检查结果": "付款、交期、测试和色号风险待复核",
+      "订单交接资料包": "需求确认单、报价策略、面料数据、样品反馈、PO/PI",
+      "是否可进入订单交接": "待补充",
+      "后续动作": "客户确认 PO/PI 后移交 OTC：08 订单交接。",
+    },
+  },
+  quote: {
+    search: "6359",
+    selectedFabricIndex: null,
+    fabricDraft: {
+      "面料编号": "6359",
+      "面料名称": "极品奥地利兰精天丝",
+      "成分": "93.5%莱赛尔 6.5%氨纶",
+      "幅宽": "170CM±5CM",
+      "克重": "190±5",
+      "色号": "24#,25#,26#,29#",
+      "大货价": "96.7元",
+      "净布价": "98.6元",
+      "净布米价": "31.8元/米",
+      "散剪价": "43.5元/米",
+      "量化": "3.1米/公斤",
+      "纸筒+空差": "1+0",
+      "参考条重": "23公斤/条",
+    },
+    ocrText: "",
+    ocrStatus: "已加载示例面料数据，可继续替换为真实截图。",
+  },
+};
+
 let ltoWorkspace = loadLtoWorkspace();
 
 function loadLtoWorkspace() {
   try {
     const raw = window.localStorage.getItem(LTO_WORKSPACE_KEY);
-    return raw
+    return normalizeLtoWorkspace(raw
       ? JSON.parse(raw)
-      : { groupIndex: 0, activeStep: "01", forms: {}, quote: { fabricDraft: {}, search: "", selectedFabricIndex: null, ocrText: "", ocrStatus: "等待上传截图" } };
+      : { groupIndex: 0, activeStep: "01", forms: {}, quote: { fabricDraft: {}, search: "", selectedFabricIndex: null, ocrText: "", ocrStatus: "等待上传截图" } });
   } catch (error) {
     console.warn("LTO workspace could not be loaded.", error);
-    return { groupIndex: 0, activeStep: "01", forms: {}, quote: { fabricDraft: {}, search: "", selectedFabricIndex: null, ocrText: "", ocrStatus: "等待上传截图" } };
+    return normalizeLtoWorkspace({ groupIndex: 0, activeStep: "01", forms: {}, quote: { fabricDraft: {}, search: "", selectedFabricIndex: null, ocrText: "", ocrStatus: "等待上传截图" } });
   }
+}
+
+function normalizeLtoWorkspace(workspace) {
+  return {
+    groupIndex: Number.isInteger(workspace.groupIndex) ? workspace.groupIndex : 0,
+    activeStep: workspace.activeStep || "01",
+    optionalStep: workspace.optionalStep || "",
+    forms: workspace.forms || {},
+    quote: {
+      fabricDraft: workspace.quote?.fabricDraft || {},
+      search: workspace.quote?.search || "",
+      selectedFabricIndex: Number.isInteger(workspace.quote?.selectedFabricIndex) ? workspace.quote.selectedFabricIndex : null,
+      ocrText: workspace.quote?.ocrText || "",
+      ocrStatus: workspace.quote?.ocrStatus || "等待上传截图",
+      imagePreview: workspace.quote?.imagePreview || "",
+    },
+    stepOcr: workspace.stepOcr || {},
+    llmPayloads: workspace.llmPayloads || {},
+  };
 }
 
 function saveLtoWorkspace() {
@@ -1928,6 +2225,14 @@ function getStepValues(stepId) {
   return ltoWorkspace.forms[stepId];
 }
 
+function getStepOcr(stepId) {
+  if (!ltoWorkspace.stepOcr) ltoWorkspace.stepOcr = {};
+  if (!ltoWorkspace.stepOcr[stepId]) {
+    ltoWorkspace.stepOcr[stepId] = { text: "", status: "等待截图或文字", imagePreview: "" };
+  }
+  return ltoWorkspace.stepOcr[stepId];
+}
+
 function getCurrentStage() {
   return LTO_STAGE_GROUPS[ltoWorkspace.groupIndex] || LTO_STAGE_GROUPS[0];
 }
@@ -1936,6 +2241,7 @@ function setActiveStep(stepId) {
   const groupIndex = LTO_STAGE_GROUPS.findIndex((group) => group.steps.includes(stepId));
   if (groupIndex >= 0) ltoWorkspace.groupIndex = groupIndex;
   ltoWorkspace.activeStep = stepId;
+  autofillStepFromContext(stepId);
   saveLtoWorkspace();
   renderLeadTool();
 }
@@ -1944,7 +2250,9 @@ function advanceLtoStep(direction) {
   const flat = LTO_STAGE_GROUPS.flatMap((group) => group.steps);
   const currentIndex = flat.indexOf(ltoWorkspace.activeStep);
   const nextIndex = Math.max(0, Math.min(flat.length - 1, currentIndex + direction));
-  setActiveStep(flat[nextIndex]);
+  const nextStep = flat[nextIndex];
+  if (nextStep === ltoWorkspace.activeStep) return;
+  setActiveStep(nextStep);
 }
 
 function applyFieldValues(stepId, values) {
@@ -1955,22 +2263,197 @@ function applyFieldValues(stepId, values) {
   saveLtoWorkspace();
 }
 
+function applyFieldValuesIfEmpty(stepId, values) {
+  const stepValues = getStepValues(stepId);
+  Object.entries(values).forEach(([label, value]) => {
+    if (value !== undefined && value !== null && value !== "" && !stepValues[label]) stepValues[label] = value;
+  });
+  saveLtoWorkspace();
+}
+
+function pickKnownValue(labels) {
+  for (const step of Object.values(ltoWorkspace.forms || {})) {
+    for (const label of labels) {
+      if (step[label]) return step[label];
+    }
+  }
+  return "";
+}
+
+function getBusinessContext() {
+  const fabric = { ...(getSelectedFabric() || {}), ...(ltoWorkspace.quote?.fabricDraft || {}) };
+  return {
+    leadId: pickKnownValue(["线索编号", "客户池编号", "关联线索编号", "客户来源线索编号"]) || "LTO-DEMO-20260522-001",
+    customerName: pickKnownValue(["客户名称", "线索名称 / 客户名称", "客户名称 / 公司 / 个人身份", "关联客户 / 线索"]) || "越南运动服面料开发询盘",
+    companyName: pickKnownValue(["公司名称"]) || "Vina Active Garment Co., Ltd.",
+    country: pickKnownValue(["国家 / 区域"]) || "越南 / 胡志明",
+    contact: pickKnownValue(["联系人", "联系人姓名"]) || "Linh Nguyen",
+    contactMethod: pickKnownValue(["联系方式", "联系方式 / 联系渠道", "WhatsApp / 邮箱 / 电话"]) || "WhatsApp +84 900 000 000 / linh@example.com",
+    source: pickKnownValue(["线索来源", "客户来源", "需求来源"]) || "展会",
+    demand: pickKnownValue(["初步需求一句话", "初步需求摘要", "客户初始询盘内容", "需求确认结论"]) || "客户寻找运动上衣用弹力天丝针织面料，关注柔软、透气、弹力和中档价格。",
+    targetCategory: pickKnownValue(["目标品类"]) || "运动上衣 / 天丝弹力针织面料",
+    targetMarket: pickKnownValue(["目标市场"]) || "越南 / 东南亚",
+    targetPrice: pickKnownValue(["价格带 / 目标价格", "客户目标价"]) || "中档价位，参考净布米价 31.8-32.5 元/米。",
+    quantity: pickKnownValue(["数量", "报价数量", "预计订单规模"]) || "试单 300KG，稳定后 1000KG+",
+    payment: pickKnownValue(["付款方式"]) || "TT 30% deposit, 70% before shipment",
+    incoterm: pickKnownValue(["贸易条款"]) || "FOB Shanghai",
+    leadTime: pickKnownValue(["交期", "预计交期"]) || "20-25 天",
+    customerPo: pickKnownValue(["客户PO号"]) || "",
+    contractNo: pickKnownValue(["PI / 合同编号", "内部合同号"]) || "",
+    endCustomer: pickKnownValue(["终端客户"]) || "",
+    orderingParty: pickKnownValue(["下单主体 / 指定主体"]) || "",
+    payingParty: pickKnownValue(["付款主体"]) || "",
+    consignee: pickKnownValue(["收货主体"]) || "",
+    invoiceTo: pickKnownValue(["开票对象"]) || "",
+    destination: pickKnownValue(["交货地点 / 目的港", "送货地"]) || "",
+    etdEta: pickKnownValue(["要求ETD / ETA"]) || "",
+    totalAmount: pickKnownValue(["订单总金额"]) || "",
+    fabric,
+    productName: [fabric["面料编号"], fabric["面料名称"]].filter(Boolean).join(" · ") || pickKnownValue(["推荐产品 / 款号", "报价产品 / 款号", "产品 / 款号"]) || "6359 · 极品奥地利兰精天丝",
+  };
+}
+
+function inferFieldValue(label, stepId) {
+  const ctx = getBusinessContext();
+  const fabric = ctx.fabric || {};
+  if (/线索编号|客户来源线索编号|关联线索编号/.test(label)) return ctx.leadId;
+  if (/客户名称|线索名称|关联客户/.test(label) && !/来源/.test(label)) return ctx.customerName;
+  if (/公司名称/.test(label)) return ctx.companyName;
+  if (/国家|区域/.test(label)) return ctx.country;
+  if (/联系人/.test(label)) return ctx.contact;
+  if (/联系方式|联系渠道|WhatsApp|邮箱|电话/.test(label)) return ctx.contactMethod;
+  if (/线索来源|客户来源|需求来源/.test(label)) return ctx.source;
+  if (/目标品类|品类/.test(label)) return ctx.targetCategory;
+  if (/目标市场|市场/.test(label)) return ctx.targetMarket;
+  if (/初步需求|需求摘要|客户初始询盘|沟通背景/.test(label)) return ctx.demand;
+  if (/价格带|目标价格|客户目标价/.test(label)) return ctx.targetPrice;
+  if (/数量|报价数量|订单规模/.test(label)) return ctx.quantity;
+  if (/付款方式/.test(label)) return ctx.payment;
+  if (/贸易条款/.test(label)) return ctx.incoterm;
+  if (/预计交期|交期/.test(label)) return ctx.leadTime;
+  if (/客户PO号/.test(label)) return ctx.customerPo;
+  if (/PI|合同编号|内部合同号/.test(label)) return ctx.contractNo;
+  if (/终端客户/.test(label)) return ctx.endCustomer || ctx.customerName;
+  if (/下单主体|指定主体/.test(label)) return ctx.orderingParty || ctx.companyName;
+  if (/付款主体|信用归属主体/.test(label)) return ctx.payingParty || ctx.companyName;
+  if (/收货主体/.test(label)) return ctx.consignee || ctx.companyName;
+  if (/开票对象/.test(label)) return ctx.invoiceTo || ctx.companyName;
+  if (/交货地点|目的港|送货地/.test(label)) return ctx.destination;
+  if (/ETD|ETA/.test(label)) return ctx.etdEta;
+  if (/订单总金额/.test(label)) return ctx.totalAmount;
+  if (/报价产品|推荐产品|产品 \/ 款号|产品规格|候选产品/.test(label)) return ctx.productName;
+  if (/成分/.test(label)) return fabric["成分"];
+  if (/幅宽/.test(label)) return fabric["幅宽"];
+  if (/克重/.test(label)) return fabric["克重"];
+  if (/颜色|色号/.test(label)) return fabric["色号"];
+  if (/大货价|历史报价/.test(label)) return fabric["大货价"] || fabric["默认大货价"];
+  if (/当前成本|净布价/.test(label)) return fabric["净布价"];
+  if (/净布米价|历史成交价/.test(label)) return fabric["净布米价"];
+  if (/散剪价/.test(label)) return fabric["散剪价"];
+  if (/是否进入需求确认/.test(label)) return stepId === "02" ? "是" : "";
+  if (/是否具备报价基础/.test(label)) return stepId === "04" ? "是" : "";
+  if (/是否可报价/.test(label)) return stepId === "05" ? "可报价" : "";
+  if (/供应可行性/.test(label)) return "可供应";
+  if (/下一步动作/.test(label)) return getNextActionSuggestion(stepId);
+  return "";
+}
+
+function getNextActionSuggestion(stepId) {
+  const map = {
+    "01": "进入 02 客户识别，判断客户类型、采购潜力和跟进策略。",
+    "02": "进入 03 需求确认，补齐面料规格、价格带、数量、交期和测试要求。",
+    "03": "进入 04 产品推荐，匹配现有面料或替代方案。",
+    "04": "进入 05 报价，基于面料库、历史价格和贸易条款形成报价策略。",
+    "05": "输出报价单并等待客户反馈，认可后进入 06 样品推进。",
+    "06": "客户认可样品后进入 07 订单确认。",
+    "07": "客户确认 PO/PI 后移交 OTC：08 订单交接。",
+  };
+  return map[stepId] || "";
+}
+
+function autofillStepFromContext(stepId, overwrite = false) {
+  const template = getStepTemplate(stepId);
+  if (!template) return;
+  const values = {};
+  template.sections.forEach((section) => {
+    section.fields.forEach((field) => {
+      const inferred = inferFieldValue(field.label, stepId);
+      if (inferred) values[field.label] = inferred;
+    });
+  });
+  if (overwrite) applyFieldValues(stepId, values);
+  else applyFieldValuesIfEmpty(stepId, values);
+}
+
+function applyDemoPreset() {
+  ltoWorkspace.forms = JSON.parse(JSON.stringify(LTO_DEMO_PRESET.forms));
+  ltoWorkspace.quote = { ...normalizeLtoWorkspace({ quote: LTO_DEMO_PRESET.quote }).quote, ...LTO_DEMO_PRESET.quote };
+  ltoWorkspace.groupIndex = 0;
+  ltoWorkspace.activeStep = "01";
+  ltoWorkspace.optionalStep = "";
+  ltoWorkspace.stepOcr = {};
+  ltoWorkspace.llmPayloads = {};
+  saveLtoWorkspace();
+  renderLeadTool();
+}
+
+function clearLtoWorkspace() {
+  ltoWorkspace = normalizeLtoWorkspace({ groupIndex: 0, activeStep: "01", forms: {}, quote: { fabricDraft: {}, search: "", selectedFabricIndex: null, ocrText: "", ocrStatus: "等待上传截图" }, stepOcr: {}, llmPayloads: {} });
+  saveLtoWorkspace();
+  renderLeadTool();
+}
+
 function getSelectOptions(field) {
   if (field.options) return field.options;
   if (!field.placeholder || !field.placeholder.includes("/")) return [];
   return field.placeholder.split("/").map((item) => item.trim()).filter(Boolean);
 }
 
+function isRequiredWorkflowField(field) {
+  return field.requirement === "必需";
+}
+
+function isCoreWorkflowField(stepId, field) {
+  const coreFields = CORE_REQUIRED_FIELDS[stepId];
+  if (!coreFields) return isRequiredWorkflowField(field);
+  return coreFields.includes(field.label);
+}
+
+function getWorkflowFieldCounts(template, stepId) {
+  return (template?.sections || []).reduce(
+    (counts, section) => {
+      section.fields.forEach((field) => {
+        if (isCoreWorkflowField(stepId, field)) counts.required += 1;
+        else counts.supplemental += 1;
+      });
+      return counts;
+    },
+    { required: 0, supplemental: 0 }
+  );
+}
+
+function getWorkflowSectionsByMode(template, mode, stepId) {
+  return (template?.sections || [])
+    .map((section) => ({
+      ...section,
+      fields: section.fields.filter((field) => (mode === "required" ? isCoreWorkflowField(stepId, field) : !isCoreWorkflowField(stepId, field))),
+    }))
+    .filter((section) => section.fields.length);
+}
+
 function renderWorkflowField(stepId, field) {
   const values = getStepValues(stepId);
   const value = values[field.label] || "";
-  const requirement = field.requirement ? `<em>${escapeHtml(field.requirement)}</em>` : "";
+  const isCore = isCoreWorkflowField(stepId, field);
+  const requirementText = isCore ? "核心必填" : field.requirement === "必需" ? "判断项" : field.requirement || "可后补";
+  const requirement = `<em class="field-requirement ${isCore ? "required" : "optional"}">${escapeHtml(requirementText)}</em>`;
   const options = getSelectOptions(field);
   const baseAttrs = `data-step-id="${stepId}" data-step-field="${escapeHtml(field.label)}"`;
+  const fieldClass = `workflow-field ${field.type === "textarea" ? "wide" : ""} ${isCore ? "required-field" : "supplemental-field"}`;
 
   if (field.type === "textarea") {
     return `
-      <label class="workflow-field wide">
+      <label class="${fieldClass}">
         <span>${escapeHtml(field.label)}${requirement}</span>
         <textarea rows="4" ${baseAttrs} placeholder="${escapeHtml(field.placeholder || "")}">${escapeHtml(value)}</textarea>
       </label>
@@ -1980,7 +2463,7 @@ function renderWorkflowField(stepId, field) {
   if (field.type === "radio" || (field.type === "select" && options.length)) {
     const selectOptions = options.length ? options : ["是", "否", "待确认"];
     return `
-      <label class="workflow-field">
+      <label class="${fieldClass}">
         <span>${escapeHtml(field.label)}${requirement}</span>
         <select ${baseAttrs}>
           <option value="">${escapeHtml(field.placeholder || "请选择")}</option>
@@ -1991,10 +2474,148 @@ function renderWorkflowField(stepId, field) {
   }
 
   return `
-    <label class="workflow-field">
+    <label class="${fieldClass}">
       <span>${escapeHtml(field.label)}${requirement}</span>
       <input type="text" ${baseAttrs} value="${escapeHtml(value)}" placeholder="${escapeHtml(field.placeholder || "")}" ${field.type === "auto" ? "readonly" : ""} />
     </label>
+  `;
+}
+
+function renderWorkflowSections(stepId, sections) {
+  if (!sections.length) return `<p class="workflow-empty">本步没有需要直接填写的字段。</p>`;
+  return sections
+    .map(
+      (section) => `
+        <section class="workflow-section">
+          <h4>${escapeHtml(section.title)}</h4>
+          <div class="workflow-field-grid">
+            ${section.fields.map((field) => renderWorkflowField(stepId, field)).join("")}
+          </div>
+        </section>
+      `
+    )
+    .join("");
+}
+
+function renderContractMappingPanel(stepId) {
+  const mappings = CONTRACT_FIELD_MAP[stepId] || [];
+  if (!mappings.length) return "";
+  return `
+    <section class="contract-map-panel">
+      <div>
+        <span>Formal Contract Mapping</span>
+        <h4>正式订单合同字段归位</h4>
+        <p>这些字段来自 formal-order-contract，当前只做对应模块提醒；属于OTC/RTR的内容不放进LTO必填。</p>
+      </div>
+      <div class="contract-map-list">
+        ${mappings
+          .map(
+            (item) => `
+              <article>
+                <strong>${escapeHtml(item.field)}</strong>
+                <span>${escapeHtml(item.source)}</span>
+                <p>${escapeHtml(item.note)}</p>
+              </article>
+            `
+          )
+          .join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderSupplementalModal(stepId, template) {
+  if (ltoWorkspace.optionalStep !== stepId) return "";
+  const supplementalSections = getWorkflowSectionsByMode(template, "supplemental", stepId);
+  const counts = getWorkflowFieldCounts(template, stepId);
+  return `
+    <div class="workflow-modal-shell" role="dialog" aria-modal="true" aria-label="${stepId} 后补信息">
+      <div class="workflow-modal-card">
+        <div class="workflow-modal-head">
+          <div>
+            <span>${stepId} 后补信息</span>
+            <h3>先不打扰主流程，需要时再补</h3>
+            <p>这里收纳可后补、合同映射、OTC/RTR移交字段。填写后仍会保存到当前步骤。</p>
+          </div>
+          <button type="button" class="icon-close" data-lto-action="close-supplemental" aria-label="关闭后补信息">×</button>
+        </div>
+        <div class="modal-counts">
+          <span>${counts.required} 个核心字段已放在主表单</span>
+          <span>${counts.supplemental} 个判断/后补字段收纳在这里</span>
+        </div>
+        ${renderContractMappingPanel(stepId)}
+        <div class="workflow-form-sections supplemental-sections">
+          ${renderWorkflowSections(stepId, supplementalSections)}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function buildLlmTaskPayload(stepId) {
+  const parent = getLtoParent(stepId);
+  const group = getLtoGroup(stepId);
+  const template = getStepTemplate(stepId);
+  const requiredFields = getWorkflowSectionsByMode(template, "required", stepId).flatMap((section) => section.fields.map((field) => field.label));
+  const supplementalFields = getWorkflowSectionsByMode(template, "supplemental", stepId).flatMap((section) => section.fields.map((field) => field.label));
+  return {
+    schemaVersion: "lto-llm-task-v0.1",
+    module: "LTO",
+    stepId,
+    stepTitle: parent?.title || "",
+    sourceTypes: ["WhatsApp聊天记录", "邮件正文", "客户PO/PI/合同PDF", "报价截图OCR文本"],
+    inputText: getStepOcr(stepId).text || "",
+    extractionTargets: {
+      requiredFields,
+      supplementalFields,
+    },
+    judgmentTargets: {
+      controlQuestion: group?.control?.question || "",
+      gate: group?.control?.gate || [],
+      fail: group?.control?.fail || [],
+      states: group?.states || [],
+    },
+    contractContext: CONTRACT_FIELD_MAP[stepId] || [],
+    expectedOutput: {
+      fields: "按字段名输出可回填值",
+      missingRequired: "列出仍缺失的必填项",
+      confidence: "0-1",
+      judgment: "给出放行/待补充/风险提示",
+      nextAction: "建议下一步动作",
+    },
+  };
+}
+
+function renderLlmInterface(stepId) {
+  const payload = ltoWorkspace.llmPayloads?.[stepId];
+  return `
+    <details class="ai-interface-panel">
+      <summary>
+        <span>大模型接口预留</span>
+        <strong>WhatsApp / 邮件 / PDF 文档识别任务包</strong>
+      </summary>
+      <p>当前不接外部模型，只生成轻量JSON任务包。后续接入模型时，可直接把截图OCR文本、邮件正文或PDF抽取文本交给模型按本步字段输出。</p>
+      <div class="ai-interface-actions">
+        <button type="button" class="secondary-action" data-lto-action="build-llm-payload" data-step-id="${stepId}">生成本步任务包</button>
+      </div>
+      <textarea readonly rows="8" class="llm-payload-preview" placeholder="点击生成本步任务包后，这里会显示可交给大模型的轻量JSON。">${payload ? escapeHtml(JSON.stringify(payload, null, 2)) : ""}</textarea>
+    </details>
+  `;
+}
+
+function renderWorkflowContextPanel(group) {
+  return `
+    <details class="workflow-context-panel common-collapse">
+      <summary>
+        <span>流程上下文</span>
+        <strong>目标 / 输入 / 输出</strong>
+      </summary>
+      <div class="workflow-note-grid">
+        <article><b>目标</b><p>${escapeHtml(group.goal)}</p></article>
+        <article><b>输入</b><p>${escapeHtml(group.input)}</p></article>
+        <article><b>输出</b><p>${escapeHtml(group.output)}</p></article>
+      </div>
+    </details>
   `;
 }
 
@@ -2003,6 +2624,8 @@ function renderWorkflowForm(stepId) {
   const group = getLtoGroup(stepId);
   const template = getStepTemplate(stepId);
   if (!parent || !group || !template) return "";
+  const counts = getWorkflowFieldCounts(template, stepId);
+  const requiredSections = getWorkflowSectionsByMode(template, "required", stepId);
   return `
     <section class="workflow-form-panel">
       <div class="workflow-form-head">
@@ -2011,29 +2634,78 @@ function renderWorkflowForm(stepId) {
           <h3>${escapeHtml(template.title)}</h3>
           <p>${escapeHtml(template.subtitle || group.goal)}</p>
         </div>
-        <strong>${escapeHtml(group.deliverable)}</strong>
+        <div class="workflow-head-actions">
+          <strong>${escapeHtml(group.deliverable)}</strong>
+          <button type="button" class="secondary-action" data-lto-action="open-supplemental" data-step-id="${stepId}">后补信息 ${counts.supplemental}</button>
+        </div>
       </div>
-      <div class="workflow-note-grid">
-        <article><b>目标</b><p>${escapeHtml(group.goal)}</p></article>
-        <article><b>输入</b><p>${escapeHtml(group.input)}</p></article>
-        <article><b>输出</b><p>${escapeHtml(group.output)}</p></article>
+      <div class="required-focus-strip">
+        <strong>当前只显示核心必填</strong>
+        <span>${counts.required} 个核心字段优先完成；${counts.supplemental} 个判断、合同和后补字段已收进弹窗。</span>
+        <button type="button" class="secondary-action" data-lto-action="open-supplemental" data-step-id="${stepId}">查看后补信息</button>
       </div>
+      ${renderWorkflowContextPanel(group)}
+      ${renderStepCaptureModule(stepId)}
       ${stepId === "05" ? renderFabricPricingModule() : ""}
       <div class="workflow-form-sections">
-        ${template.sections
-          .map(
-            (section) => `
-              <section class="workflow-section">
-                <h4>${escapeHtml(section.title)}</h4>
-                <div class="workflow-field-grid">
-                  ${section.fields.map((field) => renderWorkflowField(stepId, field)).join("")}
-                </div>
-              </section>
-            `
-          )
-          .join("")}
+        ${renderWorkflowSections(stepId, requiredSections)}
       </div>
     </section>
+    ${renderSupplementalModal(stepId, template)}
+  `;
+}
+
+function getCaptureGuide(stepId) {
+  const template = getStepTemplate(stepId);
+  const required = [];
+  template?.sections.forEach((section) => {
+    section.fields.forEach((field) => {
+      if (isCoreWorkflowField(stepId, field)) required.push(field.label);
+    });
+  });
+  const controlFields = getLtoGroup(stepId)?.control?.fields || [];
+  const guide = [...required, ...controlFields].filter(Boolean);
+  return [...new Set(guide)].slice(0, 16);
+}
+
+function renderStepCaptureModule(stepId) {
+  const ocr = getStepOcr(stepId);
+  const guide = getCaptureGuide(stepId);
+  const openAttr = ocr.text || ocr.imagePreview ? " open" : "";
+  return `
+    <details class="step-capture-module common-collapse"${openAttr}>
+      <summary>
+        <span>${stepId} 截图识别填写</span>
+        <strong>截图 / 邮件 / 聊天记录识别</strong>
+      </summary>
+      <div class="step-capture-head">
+        <div>
+          <h4>可粘贴、拖入或上传截图来填写当前表单</h4>
+          <p>适合客户聊天记录、邮件、询盘截图、订单草稿、PO/PI 截图。识别后会优先按字段名称抓取，也会按客户、联系方式、面料、价格、交期等通用规则补全。</p>
+        </div>
+        <button class="secondary-action" type="button" data-lto-action="autofill-step">用前序信息补全本步</button>
+      </div>
+      <div class="capture-grid">
+        <div class="capture-guide">
+          <strong>本步骤建议抓取</strong>
+          <div>${guide.map((item) => `<span>${escapeHtml(item)}</span>`).join("")}</div>
+        </div>
+        <div class="fabric-dropzone step-dropzone" data-step-dropzone="${stepId}" tabindex="0">
+          <input id="stepImageInput-${stepId}" data-step-image-input="${stepId}" type="file" accept="image/*" hidden />
+          ${ocr.imagePreview ? `<img src="${ocr.imagePreview}" alt="${stepId} 截图预览" />` : `<p>拖动图片到这里，或复制截图后在此区域粘贴。</p>`}
+          <button class="secondary-action" type="button" data-lto-action="choose-step-image" data-step-id="${stepId}">选择截图</button>
+        </div>
+        <div class="capture-textbox">
+          <div class="ocr-status">${escapeHtml(ocr.status)}</div>
+          <textarea data-step-ocr-text="${stepId}" rows="7" placeholder="识别文本会显示在这里；也可以直接粘贴客户邮件、聊天记录或订单草稿文字。">${escapeHtml(ocr.text || "")}</textarea>
+          <div class="lead-actions">
+            <button class="primary-action" type="button" data-lto-action="parse-step-ocr" data-step-id="${stepId}">解析并填写当前表单</button>
+            <button class="secondary-action" type="button" data-lto-action="clear-step-ocr" data-step-id="${stepId}">清空识别区</button>
+          </div>
+        </div>
+      </div>
+      ${renderLlmInterface(stepId)}
+    </details>
   `;
 }
 
@@ -2196,6 +2868,122 @@ function applyParsedFabric(text) {
   applyFabricToQuote(parsed);
 }
 
+function stripFieldLabel(label) {
+  return label
+    .replace(/\s*\/\s*/g, "|")
+    .replace(/[（(].*?[）)]/g, "")
+    .replace(/必需|可后补/g, "")
+    .trim();
+}
+
+function parseGenericTextForStep(stepId, text) {
+  const compact = text.replace(/\s+/g, " ");
+  const template = getStepTemplate(stepId);
+  const values = {};
+  const genericKeys = ["客户名称", "客户", "公司名称", "公司", "国家", "区域", "Country", "Region", "联系方式", "WhatsApp", "邮箱", "Email", "电话", "Tel", "Phone", "联系人", "Contact", "目标品类", "品类", "Product", "Item", "数量", "Qty", "Quantity", "交期", "Lead time", "Delivery", "付款方式", "Payment", "贸易条款", "Incoterms", "Trade terms", "客户目标价", "报价产品", "款号", "客户PO号", "Customer PO", "PI", "合同编号", "内部合同号", "Internal Contract No", "终端客户", "End Customer", "下单主体", "Ordering Party", "付款主体", "Paying Party", "收货主体", "Consignee", "开票对象", "Invoice To", "目的港", "Destination", "ETD", "ETA", "HS Code", "Article No", "Style No"];
+  const templateKeys = [];
+  template?.sections.forEach((section) => {
+    section.fields.forEach((field) => {
+      stripFieldLabel(field.label).split("|").filter(Boolean).forEach((part) => templateKeys.push(part));
+    });
+  });
+  const stopKeys = [...new Set([...genericKeys, ...templateKeys])]
+    .map((key) => key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("|");
+  const keyValuePattern = (key) => new RegExp(`${key}\\s*[:：]\\s*(.{1,140}?)(?=\\s*(?:${stopKeys})\\s*[:：]|[;；。\\n]|$)`, "i");
+  const cleanCapturedValue = (value) =>
+    value
+      .trim()
+      .replace(/\s+(客户名称|公司名称|国家|区域|联系方式|联系人|目标品类|数量|交期|付款方式|贸易条款|客户目标价|报价产品|客户PO号|合同编号|内部合同号|终端客户|下单主体|付款主体|收货主体|开票对象|目的港|ETD|ETA|HS Code|Article No|Style No)\s*\/?$/i, "")
+      .trim();
+  const pick = (patterns) => {
+    for (const pattern of patterns) {
+      const match = compact.match(pattern);
+      if (match?.[1]) return cleanCapturedValue(match[1].replace(/[;；。]$/, ""));
+    }
+    return "";
+  };
+
+  template?.sections.forEach((section) => {
+    section.fields.forEach((field) => {
+      const labelParts = stripFieldLabel(field.label).split("|").filter(Boolean);
+      for (const part of labelParts) {
+        const escaped = part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const match = compact.match(keyValuePattern(escaped));
+        if (match?.[1]) {
+          values[field.label] = cleanCapturedValue(match[1]);
+          break;
+        }
+      }
+    });
+  });
+
+  const universal = {
+    "客户名称": pick([keyValuePattern("客户(?:名称)?"), keyValuePattern("Customer")]),
+    "公司名称": pick([keyValuePattern("公司(?:名称)?"), keyValuePattern("Company")]),
+    "国家 / 区域": pick([keyValuePattern("(?:国家|区域|Country|Region)")]),
+    "联系方式": pick([keyValuePattern("(?:WhatsApp|邮箱|Email|电话|Tel|Phone)")]),
+    "联系人": pick([keyValuePattern("(?:联系人|Contact)")]),
+    "目标品类": pick([keyValuePattern("(?:品类|Product|Item)")]),
+    "数量": pick([keyValuePattern("(?:数量|Qty|Quantity)")]),
+    "交期": pick([keyValuePattern("(?:交期|Lead time|Delivery)")]),
+    "付款方式": pick([keyValuePattern("(?:付款方式|Payment)")]),
+    "贸易条款": pick([keyValuePattern("(?:贸易条款|Incoterms?|Trade terms?)"), /\b(EXW|FOB|CIF|CFR|DAP|DDP)\b/i]),
+    "客户PO号": pick([keyValuePattern("(?:客户PO号|Customer PO(?: No)?)")]),
+    "PI / 合同编号": pick([keyValuePattern("(?:PI|合同编号|Contract No)")]),
+    "内部合同号": pick([keyValuePattern("(?:内部合同号|Internal Contract No)")]),
+    "终端客户": pick([keyValuePattern("(?:终端客户|End Customer)")]),
+    "下单主体 / 指定主体": pick([keyValuePattern("(?:下单主体|指定主体|Ordering Party|Nominating Party)")]),
+    "付款主体": pick([keyValuePattern("(?:付款主体|Paying Party)")]),
+    "收货主体": pick([keyValuePattern("(?:收货主体|Consignee|Ship To)")]),
+    "开票对象": pick([keyValuePattern("(?:开票对象|Invoice To)")]),
+    "交货地点 / 目的港": pick([keyValuePattern("(?:交货地点|目的港|Destination|Delivery Place)")]),
+    "要求ETD / ETA": pick([keyValuePattern("(?:要求ETD\\s*/\\s*ETA|Required ETD\\s*/\\s*ETA|ETD|ETA)")]),
+    "HS Code": pick([keyValuePattern("HS Code")]),
+    "Article No.": pick([keyValuePattern("Article No\\.?")]),
+    "Style No.": pick([keyValuePattern("Style No\\.?")]),
+  };
+
+  Object.entries(universal).forEach(([canonical, value]) => {
+    if (!value) return;
+    template?.sections.forEach((section) => {
+      section.fields.forEach((field) => {
+        if (field.label.includes(canonical) && !values[field.label]) values[field.label] = value;
+      });
+    });
+  });
+
+  const fabricParsed = parseFabricText(text);
+  Object.entries(fabricParsed).forEach(([label, value]) => {
+    if (!value) return;
+    template?.sections.forEach((section) => {
+      section.fields.forEach((field) => {
+        if (field.label.includes(label) && !values[field.label]) values[field.label] = value;
+      });
+    });
+  });
+
+  return values;
+}
+
+function applyStepOcrText(stepId, text) {
+  const parsed = parseGenericTextForStep(stepId, text);
+  const inherited = {};
+  getStepTemplate(stepId)?.sections.forEach((section) => {
+    section.fields.forEach((field) => {
+      const value = inferFieldValue(field.label, stepId);
+      if (value) inherited[field.label] = value;
+    });
+  });
+  applyFieldValues(stepId, { ...inherited, ...parsed });
+  const ocr = getStepOcr(stepId);
+  ocr.text = text;
+  ocr.status = Object.keys(parsed).length
+    ? `已解析 ${Object.keys(parsed).length} 个字段，并结合前序信息补全。`
+    : "未识别到明确字段，已用前序信息做一次补全。";
+  saveLtoWorkspace();
+}
+
 function loadImagePreview(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -2237,6 +3025,27 @@ async function recognizeFabricImage(file) {
   renderLeadTool();
 }
 
+async function recognizeStepImage(stepId, file) {
+  if (!file) return;
+  const ocr = getStepOcr(stepId);
+  ocr.imagePreview = await loadImagePreview(file);
+  ocr.status = "正在加载 OCR 引擎并识别图片...";
+  saveLtoWorkspace();
+  renderLeadTool();
+
+  try {
+    const Tesseract = await ensureTesseract();
+    const result = await Tesseract.recognize(file, "chi_sim+eng");
+    const text = result?.data?.text || "";
+    applyStepOcrText(stepId, text);
+  } catch (error) {
+    ocr.status = "OCR 未成功加载或识别失败。可以先把截图文字粘贴到文本框，再点击解析。";
+    console.warn(error);
+  }
+  saveLtoWorkspace();
+  renderLeadTool();
+}
+
 function renderLeadTool() {
   if (!leadTool) return;
   const stage = getCurrentStage();
@@ -2251,6 +3060,11 @@ function renderLeadTool() {
           <span class="section-kicker">LTO Workflow Builder</span>
           <h2>${escapeHtml(stage.title)}</h2>
           <p>${escapeHtml(stage.desc)}。按步骤填写表单，当前页面完成后会进入下一阶段；06-07 完成后 LTO 模块闭环，再进入 OTC。</p>
+          <div class="workspace-actions">
+            <button class="primary-action" type="button" data-lto-action="apply-demo-preset">一键载入测试流程</button>
+            <button class="secondary-action" type="button" data-lto-action="autofill-step">用前序信息补全本步</button>
+            <button class="secondary-action" type="button" data-lto-action="clear-workspace">清空 LTO 表单</button>
+          </div>
         </div>
         <div class="lead-metrics" aria-label="LTO 进度统计">
           <div><b>${activeStep}</b><span>当前步骤</span></div>
@@ -3097,12 +3911,60 @@ document.addEventListener("click", (event) => {
     if (action === "stage") {
       ltoWorkspace.groupIndex = Number(ltoAction.dataset.stageIndex);
       ltoWorkspace.activeStep = LTO_STAGE_GROUPS[ltoWorkspace.groupIndex].steps[0];
+      ltoWorkspace.optionalStep = "";
+      autofillStepFromContext(ltoWorkspace.activeStep);
       saveLtoWorkspace();
       renderLeadTool();
     }
-    if (action === "step") setActiveStep(ltoAction.dataset.stepId);
-    if (action === "prev-step") advanceLtoStep(-1);
-    if (action === "next-step") advanceLtoStep(1);
+    if (action === "step") {
+      ltoWorkspace.optionalStep = "";
+      setActiveStep(ltoAction.dataset.stepId);
+    }
+    if (action === "prev-step") {
+      ltoWorkspace.optionalStep = "";
+      advanceLtoStep(-1);
+    }
+    if (action === "next-step") {
+      ltoWorkspace.optionalStep = "";
+      advanceLtoStep(1);
+    }
+    if (action === "open-supplemental") {
+      ltoWorkspace.optionalStep = ltoAction.dataset.stepId || ltoWorkspace.activeStep;
+      saveLtoWorkspace();
+      renderLeadTool();
+    }
+    if (action === "close-supplemental") {
+      ltoWorkspace.optionalStep = "";
+      saveLtoWorkspace();
+      renderLeadTool();
+    }
+    if (action === "apply-demo-preset") applyDemoPreset();
+    if (action === "autofill-step") {
+      autofillStepFromContext(ltoWorkspace.activeStep, true);
+      renderLeadTool();
+    }
+    if (action === "clear-workspace") clearLtoWorkspace();
+    if (action === "choose-step-image") {
+      document.querySelector(`#stepImageInput-${ltoAction.dataset.stepId}`)?.click();
+    }
+    if (action === "parse-step-ocr") {
+      const stepId = ltoAction.dataset.stepId;
+      applyStepOcrText(stepId, getStepOcr(stepId).text || "");
+      renderLeadTool();
+    }
+    if (action === "clear-step-ocr") {
+      const stepId = ltoAction.dataset.stepId;
+      ltoWorkspace.stepOcr[stepId] = { text: "", status: "等待截图或文字", imagePreview: "" };
+      saveLtoWorkspace();
+      renderLeadTool();
+    }
+    if (action === "build-llm-payload") {
+      const stepId = ltoAction.dataset.stepId || ltoWorkspace.activeStep;
+      ltoWorkspace.llmPayloads = ltoWorkspace.llmPayloads || {};
+      ltoWorkspace.llmPayloads[stepId] = buildLlmTaskPayload(stepId);
+      saveLtoWorkspace();
+      renderLeadTool();
+    }
     if (action === "select-fabric") {
       ltoWorkspace.quote.selectedFabricIndex = Number(ltoAction.dataset.fabricIndex);
       const selected = getSelectedFabric();
@@ -3201,6 +4063,14 @@ document.addEventListener("input", (event) => {
     return;
   }
 
+  const stepOcrText = event.target.closest("[data-step-ocr-text]");
+  if (stepOcrText) {
+    const stepId = stepOcrText.dataset.stepOcrText;
+    getStepOcr(stepId).text = stepOcrText.value;
+    saveLtoWorkspace();
+    return;
+  }
+
   const fabricField = event.target.closest("[data-lto-fabric-field]");
   if (fabricField) {
     const label = fabricField.dataset.ltoFabricField;
@@ -3220,6 +4090,12 @@ document.addEventListener("change", (event) => {
     return;
   }
 
+  const stepImageInput = event.target.closest("[data-step-image-input]");
+  if (stepImageInput?.files?.[0]) {
+    recognizeStepImage(stepImageInput.dataset.stepImageInput, stepImageInput.files[0]);
+    return;
+  }
+
   const stepField = event.target.closest("[data-step-field]");
   if (stepField) {
     const stepId = stepField.dataset.stepId;
@@ -3233,23 +4109,29 @@ document.addEventListener("change", (event) => {
 });
 
 document.addEventListener("paste", (event) => {
-  if (!event.target.closest("[data-lto-dropzone]") && !event.target.closest(".fabric-ocr-panel")) return;
+  const stepDropzone = event.target.closest("[data-step-dropzone]");
+  const stepOcrPanel = event.target.closest(".step-capture-module");
+  const stepId = stepDropzone?.dataset.stepDropzone || stepOcrPanel?.querySelector("[data-step-ocr-text]")?.dataset.stepOcrText;
+  if (!event.target.closest("[data-lto-dropzone]") && !event.target.closest(".fabric-ocr-panel") && !stepId) return;
   const file = [...(event.clipboardData?.items || [])]
     .find((item) => item.type.startsWith("image/"))
     ?.getAsFile();
-  if (file) recognizeFabricImage(file);
+  if (file && stepId) recognizeStepImage(stepId, file);
+  else if (file) recognizeFabricImage(file);
 });
 
 document.addEventListener("dragover", (event) => {
-  if (!event.target.closest("[data-lto-dropzone]")) return;
+  if (!event.target.closest("[data-lto-dropzone]") && !event.target.closest("[data-step-dropzone]")) return;
   event.preventDefault();
 });
 
 document.addEventListener("drop", (event) => {
-  if (!event.target.closest("[data-lto-dropzone]")) return;
+  const stepDropzone = event.target.closest("[data-step-dropzone]");
+  if (!event.target.closest("[data-lto-dropzone]") && !stepDropzone) return;
   event.preventDefault();
   const file = [...(event.dataTransfer?.files || [])].find((item) => item.type.startsWith("image/"));
-  if (file) recognizeFabricImage(file);
+  if (file && stepDropzone) recognizeStepImage(stepDropzone.dataset.stepDropzone, file);
+  else if (file) recognizeFabricImage(file);
 });
 
 document.addEventListener("reset", (event) => {
