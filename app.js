@@ -1509,6 +1509,7 @@ const finalReport = document.querySelector("#finalReport");
 const backToLevel1 = document.querySelector("#backToLevel1");
 const neuralField = document.querySelector("#neuralField");
 const leadTool = document.querySelector("#leadTool");
+const otcTool = document.querySelector("#otcTool");
 const appTabButtons = document.querySelectorAll("[data-tab-target]");
 
 const topologyPositions = {
@@ -3046,6 +3047,435 @@ async function recognizeStepImage(stepId, file) {
   renderLeadTool();
 }
 
+const OTC_STORAGE_KEY = "lto.otc.workspace.v1";
+const OTC_ERP_BLUEPRINT = [
+  { key: "orders", name: "订单主数据", source: "ERP 销售订单 / 合同", target: "08 订单交接", status: "待接入" },
+  { key: "production", name: "生产进度", source: "ERP 生产工单 / 工序", target: "09 生产跟进", status: "待接入" },
+  { key: "quality", name: "质量检验", source: "ERP QC / 检验报告", target: "10 品质确认", status: "待接入" },
+  { key: "shipment", name: "出货单证", source: "ERP 出货 / 物流 / 单证", target: "11 出货交付", status: "待接入" },
+  { key: "ar", name: "应收回款", source: "ERP 财务 / AR", target: "12 收款", status: "待接入" },
+];
+
+const OTC_STAGES = [
+  {
+    id: "08",
+    title: "订单交接",
+    short: "交接",
+    erp: "Sales Order",
+    color: "#0f8f83",
+    fields: ["内部合同号", "客户PO号", "订单资料包", "订单短溢装", "唛头信息", "发票品名"],
+  },
+  {
+    id: "09",
+    title: "生产跟进",
+    short: "生产",
+    erp: "Production Order",
+    color: "#2f73ff",
+    fields: ["生产工单号", "当前工序", "计划开工", "计划完工", "生产进度", "生产异常"],
+  },
+  {
+    id: "10",
+    title: "品质确认",
+    short: "质检",
+    erp: "Quality Inspection",
+    color: "#a855f7",
+    fields: ["检验状态", "质量问题", "测试报告", "放行结论", "返工记录", "客户确认"],
+  },
+  {
+    id: "11",
+    title: "出货交付",
+    short: "出货",
+    erp: "Shipment",
+    color: "#f59e0b",
+    fields: ["订舱号", "装运港", "目的港", "ETD / ETA", "单证状态", "客户收货确认"],
+  },
+  {
+    id: "12",
+    title: "收款",
+    short: "收款",
+    erp: "Accounts Receivable",
+    color: "#ef4444",
+    fields: ["收款节点", "已收金额", "应收余额", "账期天数", "逾期风险", "催款记录"],
+  },
+];
+
+function addDays(date, days) {
+  const next = new Date(date);
+  next.setDate(next.getDate() + days);
+  return next.toISOString().slice(0, 10);
+}
+
+function loadOtcWorkspace() {
+  try {
+    const raw = window.localStorage.getItem(OTC_STORAGE_KEY);
+    return raw ? normalizeOtcWorkspace(JSON.parse(raw)) : normalizeOtcWorkspace({});
+  } catch (error) {
+    console.warn("OTC workspace could not be loaded.", error);
+    return normalizeOtcWorkspace({});
+  }
+}
+
+function normalizeOtcWorkspace(workspace) {
+  return {
+    activeOrderId: workspace.activeOrderId || "",
+    records: Array.isArray(workspace.records) ? workspace.records : [],
+    erpConfig: {
+      mode: workspace.erpConfig?.mode || "未接入",
+      endpoint: workspace.erpConfig?.endpoint || "",
+      syncFrequency: workspace.erpConfig?.syncFrequency || "手动同步",
+      lastSync: workspace.erpConfig?.lastSync || "",
+    },
+  };
+}
+
+let otcWorkspace = loadOtcWorkspace();
+
+function saveOtcWorkspace() {
+  window.localStorage.setItem(OTC_STORAGE_KEY, JSON.stringify(otcWorkspace));
+}
+
+function getLtoHandoverSnapshot() {
+  const ctx = getBusinessContext();
+  const step07 = ltoWorkspace.forms?.["07"] || {};
+  const step05 = ltoWorkspace.forms?.["05"] || {};
+  return {
+    contractNo: step07["内部合同号"] || step07["PI / 合同编号"] || ctx.contractNo || `IOC-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-001`,
+    poNo: step07["客户PO号"] || ctx.customerPo || "PO 待补",
+    customerName: step07["客户名称"] || ctx.customerName,
+    companyName: ctx.companyName,
+    product: step07["产品规格"] || step07["产品 / 款号"] || step05["报价产品 / 款号"] || ctx.productName,
+    colorsQty: step07["颜色数量"] || ctx.quantity,
+    price: step07["价格"] || step05["客户目标价"] || ctx.targetPrice,
+    deliveryDate: step07["交期"] || step05["预计交期"] || ctx.leadTime,
+    payment: step07["付款方式"] || step05["付款方式"] || ctx.payment,
+    incoterm: step07["贸易条款"] || step05["贸易条款"] || ctx.incoterm,
+    package: step07["订单交接资料包"] || "PO / PI / 合同 / 规格 / 颜色数量 / 样品确认 / 报价记录",
+    risk: [step07["交期风险"], step07["质量风险"], step07["付款风险"], step07["利润风险"]].filter(Boolean).join(" / ") || "待OTC复核",
+  };
+}
+
+function createOtcRecordFromLto() {
+  const snap = getLtoHandoverSnapshot();
+  const today = new Date().toISOString().slice(0, 10);
+  const id = snap.contractNo || `OTC-${Date.now()}`;
+  const existing = otcWorkspace.records.find((record) => record.id === id);
+  const record = {
+    id,
+    customerName: snap.customerName,
+    companyName: snap.companyName,
+    poNo: snap.poNo,
+    product: snap.product,
+    colorsQty: snap.colorsQty,
+    price: snap.price,
+    payment: snap.payment,
+    incoterm: snap.incoterm,
+    package: snap.package,
+    risk: snap.risk,
+    owner: "OTC待分配",
+    startDate: today,
+    dueDate: addDays(today, 35),
+    currentStage: "08",
+    health: "正常",
+    progress: 18,
+    arAmount: "",
+    erpOrderNo: "",
+    note: "由LTO 07订单确认资料包生成，等待OTC接收。",
+    stageStatus: {
+      "08": "待接收",
+      "09": "未开始",
+      "10": "未开始",
+      "11": "未开始",
+      "12": "未开始",
+    },
+    stageDates: {
+      "08": { start: today, end: addDays(today, 2), progress: 35 },
+      "09": { start: addDays(today, 2), end: addDays(today, 22), progress: 0 },
+      "10": { start: addDays(today, 15), end: addDays(today, 25), progress: 0 },
+      "11": { start: addDays(today, 25), end: addDays(today, 32), progress: 0 },
+      "12": { start: addDays(today, 1), end: addDays(today, 45), progress: 0 },
+    },
+  };
+  if (existing) Object.assign(existing, record);
+  else otcWorkspace.records.unshift(record);
+  otcWorkspace.activeOrderId = id;
+  saveOtcWorkspace();
+}
+
+function applyOtcDemo() {
+  createOtcRecordFromLto();
+  const record = otcWorkspace.records.find((item) => item.id === otcWorkspace.activeOrderId);
+  if (!record) return;
+  record.erpOrderNo = "ERP-SO-2026-0523-001";
+  record.owner = "OTC跟单 / 生产协同";
+  record.currentStage = "09";
+  record.health = "关注";
+  record.progress = 42;
+  record.arAmount = "USD 10,905";
+  record.stageStatus = {
+    "08": "已接收",
+    "09": "生产中",
+    "10": "待首检",
+    "11": "待订舱",
+    "12": "待船款",
+  };
+  record.note = "模拟ERP同步：生产已开工，质检等待首检，船款节点需在出货前提醒。";
+  saveOtcWorkspace();
+}
+
+function getActiveOtcRecord() {
+  return otcWorkspace.records.find((record) => record.id === otcWorkspace.activeOrderId) || otcWorkspace.records[0] || null;
+}
+
+function getOtcMetrics() {
+  const records = otcWorkspace.records;
+  const active = records.filter((record) => !["已完成", "关闭"].includes(record.stageStatus?.["12"])).length;
+  const risk = records.filter((record) => /高|风险|关注|逾期/.test([record.health, record.risk, record.stageStatus?.["12"]].join(" "))).length;
+  const avgProgress = records.length ? Math.round(records.reduce((sum, record) => sum + Number(record.progress || 0), 0) / records.length) : 0;
+  const erpLinked = records.filter((record) => record.erpOrderNo).length;
+  return { total: records.length, active, risk, avgProgress, erpLinked };
+}
+
+function renderOtcHandover(record) {
+  const snap = getLtoHandoverSnapshot();
+  return `
+    <section class="otc-panel otc-handover-panel">
+      <div class="otc-panel-head">
+        <div>
+          <span>From LTO</span>
+          <h3>LTO 订单交接包</h3>
+          <p>07确认的客户、订单、价格、交期、付款和风险信息，会作为OTC的第一张执行卡。</p>
+        </div>
+        <button class="primary-action" type="button" data-otc-action="receive-lto">从 LTO 接收订单</button>
+      </div>
+      <div class="otc-handover-grid">
+        ${[
+          ["客户", snap.customerName],
+          ["PO / 合同", `${snap.poNo} / ${snap.contractNo}`],
+          ["产品", snap.product],
+          ["颜色数量", snap.colorsQty],
+          ["价格", snap.price],
+          ["付款 / 条款", `${snap.payment} / ${snap.incoterm}`],
+          ["交期", snap.deliveryDate],
+          ["风险", snap.risk],
+        ]
+          .map(([label, value]) => `<article><span>${escapeHtml(label)}</span><strong>${escapeHtml(value || "待补")}</strong></article>`)
+          .join("")}
+      </div>
+      ${record ? `<p class="otc-inline-note">当前OTC订单：${escapeHtml(record.id)} · ${escapeHtml(record.currentStage)} ${escapeHtml(OTC_STAGES.find((stage) => stage.id === record.currentStage)?.title || "")}</p>` : ""}
+    </section>
+  `;
+}
+
+function renderErpGateway() {
+  return `
+    <details class="otc-panel erp-gateway">
+      <summary>
+        <span>ERP Gateway</span>
+        <strong>ERP 接入口准备</strong>
+      </summary>
+      <p>当前不连接真实ERP，只保留轻量接入层：后续拿到权限后，把订单、生产、质检、出货和应收字段映射到这里即可驱动看板与甘特图。</p>
+      <div class="erp-map-grid">
+        ${OTC_ERP_BLUEPRINT.map(
+          (item) => `
+            <article>
+              <b>${escapeHtml(item.name)}</b>
+              <span>${escapeHtml(item.source)} → ${escapeHtml(item.target)}</span>
+              <em>${escapeHtml(item.status)}</em>
+            </article>
+          `
+        ).join("")}
+      </div>
+      <div class="erp-config-grid">
+        <label>
+          <span>接入模式</span>
+          <input data-otc-config="mode" value="${escapeHtml(otcWorkspace.erpConfig.mode)}" placeholder="未接入 / API / CSV / Webhook" />
+        </label>
+        <label>
+          <span>ERP API / 文件入口</span>
+          <input data-otc-config="endpoint" value="${escapeHtml(otcWorkspace.erpConfig.endpoint)}" placeholder="后续填写 API 地址或导入文件规则" />
+        </label>
+        <label>
+          <span>同步频率</span>
+          <input data-otc-config="syncFrequency" value="${escapeHtml(otcWorkspace.erpConfig.syncFrequency)}" placeholder="手动同步 / 每日 / 实时" />
+        </label>
+      </div>
+    </details>
+  `;
+}
+
+function renderOtcKpis(metrics) {
+  return `
+    <section class="otc-kpi-grid">
+      <article><span>OTC订单</span><strong>${metrics.total}</strong><p>来自LTO交接或手工录入</p></article>
+      <article><span>进行中</span><strong>${metrics.active}</strong><p>未完成收款关闭</p></article>
+      <article><span>风险关注</span><strong>${metrics.risk}</strong><p>交期、质量、付款或利润风险</p></article>
+      <article><span>平均进度</span><strong>${metrics.avgProgress}%</strong><p>按订单执行进度估算</p></article>
+      <article><span>ERP已关联</span><strong>${metrics.erpLinked}</strong><p>已有ERP订单号</p></article>
+    </section>
+  `;
+}
+
+function renderOtcKanban() {
+  const records = otcWorkspace.records;
+  return `
+    <section class="otc-panel">
+      <div class="otc-panel-head">
+        <div>
+          <span>Kanban</span>
+          <h3>订单执行看板</h3>
+          <p>先用本地录入驱动，后续由ERP状态自动更新09-12。</p>
+        </div>
+      </div>
+      <div class="otc-kanban">
+        ${OTC_STAGES.map((stage) => {
+          const stageRecords = records.filter((record) => record.currentStage === stage.id || record.stageStatus?.[stage.id]?.includes("中") || record.stageStatus?.[stage.id]?.includes("待"));
+          return `
+            <section class="otc-kanban-column" style="--stage-color:${stage.color}">
+              <h4>${stage.id} ${escapeHtml(stage.short)}<span>${stageRecords.length}</span></h4>
+              ${stageRecords.length
+                ? stageRecords
+                    .map(
+                      (record) => `
+                        <button type="button" class="otc-order-card ${record.id === otcWorkspace.activeOrderId ? "active" : ""}" data-otc-action="select-order" data-order-id="${escapeHtml(record.id)}">
+                          <strong>${escapeHtml(record.customerName)}</strong>
+                          <span>${escapeHtml(record.product || record.poNo)}</span>
+                          <em>${escapeHtml(record.stageStatus?.[stage.id] || "待同步")}</em>
+                        </button>
+                      `
+                    )
+                    .join("")
+                : `<p class="otc-empty">暂无订单</p>`}
+            </section>
+          `;
+        }).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderOtcGantt(record) {
+  if (!record) {
+    return `<section class="otc-panel"><h3>甘特图</h3><p class="otc-empty">先从LTO接收订单或载入OTC示例。</p></section>`;
+  }
+  const base = new Date(record.startDate || new Date().toISOString().slice(0, 10)).getTime();
+  const totalDays = Math.max(1, Math.round((new Date(record.dueDate || addDays(record.startDate, 40)).getTime() - base) / 86400000));
+  return `
+    <section class="otc-panel">
+      <div class="otc-panel-head">
+        <div>
+          <span>Gantt</span>
+          <h3>订单甘特图</h3>
+          <p>${escapeHtml(record.id)} · ${escapeHtml(record.customerName)} · ${escapeHtml(record.startDate)} 到 ${escapeHtml(record.dueDate)}</p>
+        </div>
+      </div>
+      <div class="otc-gantt">
+        ${OTC_STAGES.map((stage) => {
+          const dates = record.stageDates?.[stage.id] || {};
+          const startOffset = Math.max(0, Math.round((new Date(dates.start || record.startDate).getTime() - base) / 86400000));
+          const duration = Math.max(2, Math.round((new Date(dates.end || record.dueDate).getTime() - new Date(dates.start || record.startDate).getTime()) / 86400000));
+          const left = Math.min(92, Math.round((startOffset / totalDays) * 100));
+          const width = Math.max(8, Math.min(100 - left, Math.round((duration / totalDays) * 100)));
+          const progress = Math.max(0, Math.min(100, Number(dates.progress || (record.currentStage === stage.id ? record.progress : 0))));
+          return `
+            <div class="gantt-row">
+              <div class="gantt-label">${stage.id} ${escapeHtml(stage.title)}</div>
+              <div class="gantt-track">
+                <span class="gantt-bar" style="left:${left}%;width:${width}%;--stage-color:${stage.color}">
+                  <i style="width:${progress}%"></i>
+                  <b>${escapeHtml(record.stageStatus?.[stage.id] || "待同步")}</b>
+                </span>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderOtcEntryForm(record) {
+  if (!record) return "";
+  return `
+    <section class="otc-panel otc-entry-panel">
+      <div class="otc-panel-head">
+        <div>
+          <span>Data Entry</span>
+          <h3>OTC 数据录入</h3>
+          <p>现在先手工录入关键状态，未来由ERP同步替代大部分字段。</p>
+        </div>
+      </div>
+      <div class="otc-entry-grid">
+        ${[
+          ["erpOrderNo", "ERP订单号", "ERP-SO-..."],
+          ["owner", "OTC负责人", "跟单 / 生产 / 财务"],
+          ["currentStage", "当前阶段", "08 / 09 / 10 / 11 / 12"],
+          ["health", "健康状态", "正常 / 关注 / 高风险"],
+          ["progress", "总进度%", "0-100"],
+          ["arAmount", "应收/账期风险", "如 USD 10,905 / 30 Days"],
+          ["dueDate", "总交付截止", "YYYY-MM-DD"],
+        ]
+          .map(
+            ([key, label, placeholder]) => `
+              <label>
+                <span>${escapeHtml(label)}</span>
+                <input data-otc-record="${escapeHtml(key)}" value="${escapeHtml(record[key] || "")}" placeholder="${escapeHtml(placeholder)}" />
+              </label>
+            `
+          )
+          .join("")}
+        <label class="wide">
+          <span>执行备注 / ERP同步摘要</span>
+          <textarea data-otc-record="note" rows="4" placeholder="记录生产、质检、出货、收款的最新状态">${escapeHtml(record.note || "")}</textarea>
+        </label>
+      </div>
+      <div class="otc-stage-status-grid">
+        ${OTC_STAGES.map(
+          (stage) => `
+            <label>
+              <span>${stage.id} ${escapeHtml(stage.short)}状态</span>
+              <input data-otc-stage-status="${stage.id}" value="${escapeHtml(record.stageStatus?.[stage.id] || "")}" placeholder="${escapeHtml(stage.fields.join(' / '))}" />
+            </label>
+          `
+        ).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderOtcTool() {
+  if (!otcTool) return;
+  const record = getActiveOtcRecord();
+  const metrics = getOtcMetrics();
+  otcTool.innerHTML = `
+    <section class="otc-workspace">
+      <div class="lead-command otc-command">
+        <div>
+          <span class="section-kicker">OTC Control Tower</span>
+          <h2>OTC 订单到收款工作台</h2>
+          <p>承接LTO订单确认结果，用看板和甘特图管理订单交接、生产、质检、出货和收款。ERP未接入前先用本地表单模拟，后续可替换为ERP同步。</p>
+          <div class="workspace-actions">
+            <button class="primary-action" type="button" data-otc-action="receive-lto">从 LTO 接收订单</button>
+            <button class="secondary-action" type="button" data-otc-action="demo">载入 OTC 示例</button>
+            <button class="secondary-action" type="button" data-otc-action="clear">清空 OTC</button>
+          </div>
+        </div>
+        <div class="lead-metrics" aria-label="OTC 指标">
+          <div><b>${metrics.total}</b><span>订单</span></div>
+          <div><b>${metrics.active}</b><span>进行中</span></div>
+          <div><b>${metrics.risk}</b><span>风险</span></div>
+          <div><b>${metrics.avgProgress}%</b><span>平均进度</span></div>
+        </div>
+      </div>
+      ${renderOtcHandover(record)}
+      ${renderErpGateway()}
+      ${renderOtcKpis(metrics)}
+      ${renderOtcKanban()}
+      ${renderOtcGantt(record)}
+      ${renderOtcEntryForm(record)}
+    </section>
+  `;
+}
+
 function renderLeadTool() {
   if (!leadTool) return;
   const stage = getCurrentStage();
@@ -3870,6 +4300,7 @@ function startTimer() {
 
 function renderAll() {
   renderLeadTool();
+  renderOtcTool();
   renderFlow();
   renderDetail();
   renderStageSummary();
@@ -3902,6 +4333,24 @@ document.addEventListener("click", (event) => {
     document.querySelectorAll(".tab-view").forEach((view) => {
       view.classList.toggle("active", view.id === tabButton.dataset.tabTarget);
     });
+    if (tabButton.dataset.tabTarget === "tab-otc") renderOtcTool();
+    return;
+  }
+
+  const otcAction = event.target.closest("[data-otc-action]");
+  if (otcAction) {
+    const action = otcAction.dataset.otcAction;
+    if (action === "receive-lto") createOtcRecordFromLto();
+    if (action === "demo") applyOtcDemo();
+    if (action === "clear") {
+      otcWorkspace = normalizeOtcWorkspace({});
+      saveOtcWorkspace();
+    }
+    if (action === "select-order") {
+      otcWorkspace.activeOrderId = otcAction.dataset.orderId;
+      saveOtcWorkspace();
+    }
+    renderOtcTool();
     return;
   }
 
@@ -4051,6 +4500,35 @@ document.addEventListener("input", (event) => {
     const label = stepField.dataset.stepField;
     getStepValues(stepId)[label] = stepField.value;
     saveLtoWorkspace();
+    return;
+  }
+
+  const otcConfigInput = event.target.closest("[data-otc-config]");
+  if (otcConfigInput) {
+    otcWorkspace.erpConfig[otcConfigInput.dataset.otcConfig] = otcConfigInput.value;
+    saveOtcWorkspace();
+    return;
+  }
+
+  const otcRecordInput = event.target.closest("[data-otc-record]");
+  if (otcRecordInput) {
+    const record = getActiveOtcRecord();
+    if (record) {
+      const key = otcRecordInput.dataset.otcRecord;
+      record[key] = key === "progress" ? Math.max(0, Math.min(100, Number(otcRecordInput.value || 0))) : otcRecordInput.value;
+      saveOtcWorkspace();
+    }
+    return;
+  }
+
+  const otcStageInput = event.target.closest("[data-otc-stage-status]");
+  if (otcStageInput) {
+    const record = getActiveOtcRecord();
+    if (record) {
+      record.stageStatus = record.stageStatus || {};
+      record.stageStatus[otcStageInput.dataset.otcStageStatus] = otcStageInput.value;
+      saveOtcWorkspace();
+    }
     return;
   }
 
