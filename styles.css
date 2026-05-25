@@ -3200,6 +3200,178 @@ h1 {
   font-weight: 850;
 }
 
+.crm-tag-panel {
+  padding: 14px;
+  border: 1px solid rgba(15, 143, 131, 0.18);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-sm);
+}
+
+.crm-tag-panel summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.crm-tag-panel summary::-webkit-details-marker {
+  display: none;
+}
+
+.crm-tag-panel summary span {
+  color: var(--teal);
+  font-size: 12px;
+  font-weight: 950;
+}
+
+.crm-tag-panel summary strong {
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.crm-tag-body {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.crm-selected-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: #f5fbfa;
+}
+
+.crm-selected-row b {
+  color: var(--ink);
+}
+
+.crm-selected-row div,
+.crm-tag-groups section div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.crm-selected-row span,
+.crm-selected-row em {
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #13737d;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.crm-selected-row em {
+  color: var(--muted);
+}
+
+.crm-tag-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.crm-tag-groups section {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(16, 24, 32, 0.08);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+}
+
+.crm-tag-groups h4 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.crm-tag-chip {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(16, 24, 32, 0.12);
+  border-radius: 999px;
+  background: #f7fbfb;
+  color: #263f4b;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.crm-tag-chip.active {
+  border-color: rgba(15, 143, 131, 0.36);
+  background: #0f8f83;
+  color: #ffffff;
+}
+
+.crm-note-card {
+  max-width: 720px;
+}
+
+.crm-note-textarea {
+  width: 100%;
+  min-height: 180px;
+  border: 1px solid rgba(16, 24, 32, 0.14);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.6;
+  padding: 12px;
+  resize: vertical;
+}
+
+.rtr-command {
+  border-color: rgba(15, 143, 131, 0.22);
+}
+
+.rtr-kanban {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.rtr-score-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rtr-score-grid label {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(120px, 2fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(16, 24, 32, 0.08);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+}
+
+.rtr-score-grid span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.rtr-score-grid input {
+  width: 100%;
+}
+
+.rtr-score-grid b {
+  color: var(--ink);
+  font-size: 13px;
+}
+
 @keyframes flowMove {
   from {
     transform: translateX(-120%);
@@ -3248,7 +3420,9 @@ h1 {
   .erp-config-grid,
   .otc-entry-grid,
   .otc-stage-status-grid,
-  .otc-kanban {
+  .otc-kanban,
+  .crm-tag-groups,
+  .rtr-score-grid {
     grid-template-columns: 1fr;
   }
 
@@ -3324,6 +3498,9 @@ h1 {
   .step-capture-head,
   .workflow-modal-head,
   .otc-panel-head,
+  .crm-tag-panel summary,
+  .crm-selected-row,
+  .rtr-score-grid label,
   .workflow-footer {
     display: grid;
   }

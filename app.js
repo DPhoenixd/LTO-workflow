@@ -1510,6 +1510,7 @@ const backToLevel1 = document.querySelector("#backToLevel1");
 const neuralField = document.querySelector("#neuralField");
 const leadTool = document.querySelector("#leadTool");
 const otcTool = document.querySelector("#otcTool");
+const rtrTool = document.querySelector("#rtrTool");
 const appTabButtons = document.querySelectorAll("[data-tab-target]");
 
 const topologyPositions = {
@@ -1933,6 +1934,60 @@ const LTO_STAGE_GROUPS = [
   { id: "sample", title: "06-07 样品与订单", desc: "样品推进、订单确认、移交OTC", steps: ["06", "07"] },
 ];
 
+const CRM_TAG_GROUPS = {
+  source: {
+    title: "来源 / 渠道",
+    tags: ["展会", "老客户转介绍", "WhatsApp", "邮件询盘", "官网询盘", "客户来访", "平台线索", "样品复购"],
+  },
+  customer: {
+    title: "客户分类",
+    tags: ["成衣厂", "品牌客户", "贸易商", "代理商", "新客户", "重点客户", "价格敏感", "品质敏感", "交期敏感"],
+  },
+  requirement: {
+    title: "需求判断",
+    tags: ["需求清晰", "需求待澄清", "现有面料可匹配", "需要开发新品", "样品先行", "大货风险待评估", "认证/测试要求"],
+  },
+  quote: {
+    title: "报价 / 条款",
+    tags: ["历史价可参考", "需成本复核", "需主管审批", "付款风险", "利润偏低", "可让价", "条款待确认"],
+  },
+  sample: {
+    title: "样品 / 质量",
+    tags: ["色卡优先", "散剪优先", "需TDS", "需外测", "客户已认可", "大货一致性风险", "颜色风险"],
+  },
+  order: {
+    title: "订单 / 交付",
+    tags: ["PO待补", "PI待确认", "资料包完整", "可移交OTC", "交期紧", "分批出货", "回款节点明确"],
+  },
+  responsibility: {
+    title: "责任归因",
+    tags: ["销售", "产品", "生产", "品控", "物流", "客户自身", "供应商", "财务", "单证", "系统/ERP"],
+  },
+  issue: {
+    title: "问题类型",
+    tags: ["质量异常", "交期异常", "数量/短溢装", "颜色/手感", "包装/唛头", "单证问题", "付款逾期", "沟通误差", "复购机会"],
+  },
+  action: {
+    title: "后续动作",
+    tags: ["补资料", "重报价", "重打样", "补货", "折扣/赔付", "催款", "客户回访", "复购开发", "进入复盘"],
+  },
+};
+
+const CRM_TAG_GROUPS_BY_LTO_STEP = {
+  "01": ["source", "customer", "requirement"],
+  "02": ["customer", "requirement", "action"],
+  "03": ["requirement", "sample", "action"],
+  "04": ["requirement", "sample", "quote"],
+  "05": ["quote", "responsibility", "action"],
+  "06": ["sample", "responsibility", "issue"],
+  "07": ["order", "quote", "responsibility"],
+};
+
+const CRM_TAG_GROUPS_BY_MODULE = {
+  OTC: ["order", "responsibility", "issue", "action"],
+  RTR: ["responsibility", "issue", "action", "customer"],
+};
+
 const CONTRACT_FIELD_MAP = {
   "02": [
     { field: "终端客户 / End Customer", source: "合同 Section 02", note: "识别真实终端客户和订单链路，可后补。" },
@@ -2180,11 +2235,114 @@ function normalizeLtoWorkspace(workspace) {
     },
     stepOcr: workspace.stepOcr || {},
     llmPayloads: workspace.llmPayloads || {},
+    tags: workspace.tags || {},
+    tagNotes: workspace.tagNotes || {},
   };
 }
 
 function saveLtoWorkspace() {
   window.localStorage.setItem(LTO_WORKSPACE_KEY, JSON.stringify(ltoWorkspace));
+}
+
+let activeTagNoteScope = "";
+
+function getTagWorkspace(scopeId) {
+  if (scopeId.startsWith("OTC:")) return otcWorkspace;
+  if (scopeId.startsWith("RTR:")) return rtrWorkspace;
+  return ltoWorkspace;
+}
+
+function saveTagWorkspace(scopeId) {
+  if (scopeId.startsWith("OTC:")) saveOtcWorkspace();
+  else if (scopeId.startsWith("RTR:")) saveRtrWorkspace();
+  else saveLtoWorkspace();
+}
+
+function getScopeTags(scopeId) {
+  const workspace = getTagWorkspace(scopeId);
+  workspace.tags = workspace.tags || {};
+  workspace.tags[scopeId] = Array.isArray(workspace.tags[scopeId]) ? workspace.tags[scopeId] : [];
+  return workspace.tags[scopeId];
+}
+
+function getScopeTagNote(scopeId) {
+  const workspace = getTagWorkspace(scopeId);
+  workspace.tagNotes = workspace.tagNotes || {};
+  return workspace.tagNotes[scopeId] || "";
+}
+
+function setScopeTagNote(scopeId, value) {
+  const workspace = getTagWorkspace(scopeId);
+  workspace.tagNotes = workspace.tagNotes || {};
+  workspace.tagNotes[scopeId] = value;
+  saveTagWorkspace(scopeId);
+}
+
+function toggleScopeTag(scopeId, tag) {
+  const tags = getScopeTags(scopeId);
+  const index = tags.indexOf(tag);
+  if (index >= 0) tags.splice(index, 1);
+  else tags.push(tag);
+  saveTagWorkspace(scopeId);
+}
+
+function renderCrmTagNoteModal(scopeId) {
+  if (activeTagNoteScope !== scopeId) return "";
+  return `
+    <div class="workflow-modal-shell crm-note-shell" role="dialog" aria-modal="true" aria-label="CRM标签说明">
+      <div class="workflow-modal-card crm-note-card">
+        <div class="workflow-modal-head">
+          <div>
+            <span>CRM 标签说明</span>
+            <h3>补充标签背后的判断依据</h3>
+            <p>主页面只保留可选标签，复杂原因写在这里。后续进入CRM时，标签负责分类，说明负责保留上下文。</p>
+          </div>
+          <button type="button" class="icon-close" data-crm-tag-close aria-label="关闭标签说明">×</button>
+        </div>
+        <textarea class="crm-note-textarea" rows="8" data-crm-note-input="${escapeHtml(scopeId)}" placeholder="例如：客户因交期缩短要求重新确认大货时间；责任主要在供应商排产延迟，销售需同步客户并给出替代方案。">${escapeHtml(getScopeTagNote(scopeId))}</textarea>
+      </div>
+    </div>
+  `;
+}
+
+function renderCrmTagPanel(scopeId, groupKeys, title = "CRM 标签 / 数据分类") {
+  const selected = getScopeTags(scopeId);
+  const groups = groupKeys.map((key) => CRM_TAG_GROUPS[key]).filter(Boolean);
+  return `
+    <details class="crm-tag-panel common-collapse">
+      <summary>
+        <span>${escapeHtml(title)}</span>
+        <strong>${selected.length ? `${selected.length} 个已选标签` : "给后续复盘和CRM沉淀打标签"}</strong>
+      </summary>
+      <div class="crm-tag-body">
+        <div class="crm-selected-row">
+          <b>已选</b>
+          <div>${selected.length ? selected.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("") : "<em>暂未选择标签</em>"}</div>
+          <button type="button" class="secondary-action" data-tag-note="${escapeHtml(scopeId)}">标签说明</button>
+        </div>
+        <div class="crm-tag-groups">
+          ${groups
+            .map(
+              (group) => `
+                <section>
+                  <h4>${escapeHtml(group.title)}</h4>
+                  <div>
+                    ${group.tags
+                      .map((tag) => {
+                        const active = selected.includes(tag);
+                        return `<button type="button" class="crm-tag-chip ${active ? "active" : ""}" data-crm-tag="${escapeHtml(tag)}" data-crm-scope="${escapeHtml(scopeId)}">${escapeHtml(tag)}</button>`;
+                      })
+                      .join("")}
+                  </div>
+                </section>
+              `
+            )
+            .join("")}
+        </div>
+      </div>
+    </details>
+    ${renderCrmTagNoteModal(scopeId)}
+  `;
 }
 
 function getLtoParent(stepId) {
@@ -2394,12 +2552,21 @@ function applyDemoPreset() {
   ltoWorkspace.optionalStep = "";
   ltoWorkspace.stepOcr = {};
   ltoWorkspace.llmPayloads = {};
+  ltoWorkspace.tags = {
+    "LTO:01": ["展会", "成衣厂", "需求清晰"],
+    "LTO:03": ["现有面料可匹配", "认证/测试要求"],
+    "LTO:05": ["历史价可参考", "需成本复核"],
+    "LTO:07": ["资料包完整", "可移交OTC"],
+  };
+  ltoWorkspace.tagNotes = {
+    "LTO:05": "示例：报价依据来自现有面料库6359，仍需按客户数量和付款方式复核利润。",
+  };
   saveLtoWorkspace();
   renderLeadTool();
 }
 
 function clearLtoWorkspace() {
-  ltoWorkspace = normalizeLtoWorkspace({ groupIndex: 0, activeStep: "01", forms: {}, quote: { fabricDraft: {}, search: "", selectedFabricIndex: null, ocrText: "", ocrStatus: "等待上传截图" }, stepOcr: {}, llmPayloads: {} });
+  ltoWorkspace = normalizeLtoWorkspace({ groupIndex: 0, activeStep: "01", forms: {}, quote: { fabricDraft: {}, search: "", selectedFabricIndex: null, ocrText: "", ocrStatus: "等待上传截图" }, stepOcr: {}, llmPayloads: {}, tags: {}, tagNotes: {} });
   saveLtoWorkspace();
   renderLeadTool();
 }
@@ -2646,6 +2813,7 @@ function renderWorkflowForm(stepId) {
         <button type="button" class="secondary-action" data-lto-action="open-supplemental" data-step-id="${stepId}">查看后补信息</button>
       </div>
       ${renderWorkflowContextPanel(group)}
+      ${renderCrmTagPanel(`LTO:${stepId}`, CRM_TAG_GROUPS_BY_LTO_STEP[stepId] || ["requirement", "action"], `${stepId} CRM标签 / 判断分类`)}
       ${renderStepCaptureModule(stepId)}
       ${stepId === "05" ? renderFabricPricingModule() : ""}
       <div class="workflow-form-sections">
@@ -3125,6 +3293,8 @@ function normalizeOtcWorkspace(workspace) {
       syncFrequency: workspace.erpConfig?.syncFrequency || "手动同步",
       lastSync: workspace.erpConfig?.lastSync || "",
     },
+    tags: workspace.tags || {},
+    tagNotes: workspace.tagNotes || {},
   };
 }
 
@@ -3198,6 +3368,8 @@ function createOtcRecordFromLto() {
   if (existing) Object.assign(existing, record);
   else otcWorkspace.records.unshift(record);
   otcWorkspace.activeOrderId = id;
+  otcWorkspace.tags = otcWorkspace.tags || {};
+  if (!otcWorkspace.tags[`OTC:${id}`]) otcWorkspace.tags[`OTC:${id}`] = ["可移交OTC", "资料包完整"];
   saveOtcWorkspace();
 }
 
@@ -3219,6 +3391,10 @@ function applyOtcDemo() {
     "12": "待船款",
   };
   record.note = "模拟ERP同步：生产已开工，质检等待首检，船款节点需在出货前提醒。";
+  otcWorkspace.tags = otcWorkspace.tags || {};
+  otcWorkspace.tags[`OTC:${record.id}`] = ["生产", "品控", "交期紧", "回款节点明确"];
+  otcWorkspace.tagNotes = otcWorkspace.tagNotes || {};
+  otcWorkspace.tagNotes[`OTC:${record.id}`] = "示例：当前订单进入生产阶段，重点关注首检和出货前收款节点。";
   saveOtcWorkspace();
 }
 
@@ -3469,9 +3645,325 @@ function renderOtcTool() {
       ${renderOtcHandover(record)}
       ${renderErpGateway()}
       ${renderOtcKpis(metrics)}
+      ${renderCrmTagPanel(`OTC:${record?.id || "draft"}`, CRM_TAG_GROUPS_BY_MODULE.OTC, "OTC CRM标签 / 执行归因")}
       ${renderOtcKanban()}
       ${renderOtcGantt(record)}
       ${renderOtcEntryForm(record)}
+    </section>
+  `;
+}
+
+const RTR_STORAGE_KEY = "lto.rtr.workspace.v1";
+const RTR_STATUS_COLUMNS = [
+  { id: "new", title: "新反馈", color: "#2f73ff" },
+  { id: "handling", title: "处理中", color: "#f59e0b" },
+  { id: "confirming", title: "待客户确认", color: "#a855f7" },
+  { id: "closed", title: "已关闭", color: "#0f8f83" },
+  { id: "reorder", title: "复购开发", color: "#ef4444" },
+];
+const RTR_SCORE_ITEMS = [
+  ["customerValue", "客户价值"],
+  ["productFit", "产品匹配"],
+  ["supplyPerformance", "供应链表现"],
+  ["qualityPerformance", "品质稳定性"],
+  ["profitPerformance", "利润表现"],
+  ["paymentPerformance", "回款表现"],
+];
+
+function loadRtrWorkspace() {
+  try {
+    const raw = window.localStorage.getItem(RTR_STORAGE_KEY);
+    return raw ? normalizeRtrWorkspace(JSON.parse(raw)) : normalizeRtrWorkspace({});
+  } catch (error) {
+    console.warn("RTR workspace could not be loaded.", error);
+    return normalizeRtrWorkspace({});
+  }
+}
+
+function normalizeRtrWorkspace(workspace) {
+  return {
+    activeCaseId: workspace.activeCaseId || "",
+    cases: Array.isArray(workspace.cases) ? workspace.cases : [],
+    reorderDraft: workspace.reorderDraft || "",
+    tags: workspace.tags || {},
+    tagNotes: workspace.tagNotes || {},
+  };
+}
+
+let rtrWorkspace = loadRtrWorkspace();
+
+function saveRtrWorkspace() {
+  window.localStorage.setItem(RTR_STORAGE_KEY, JSON.stringify(rtrWorkspace));
+}
+
+function getActiveRtrCase() {
+  return rtrWorkspace.cases.find((item) => item.id === rtrWorkspace.activeCaseId) || rtrWorkspace.cases[0] || null;
+}
+
+function createRtrCaseFromOtc() {
+  const otc = getActiveOtcRecord();
+  const snap = getLtoHandoverSnapshot();
+  const today = new Date().toISOString().slice(0, 10);
+  const sourceId = otc?.id || snap.contractNo || `LTO-${Date.now()}`;
+  const id = `RTR-${sourceId}`;
+  const existing = rtrWorkspace.cases.find((item) => item.id === id);
+  const record = {
+    id,
+    sourceOrderId: sourceId,
+    customerName: otc?.customerName || snap.customerName,
+    product: otc?.product || snap.product,
+    owner: "销售 / 跟单 / 品控联合复盘",
+    status: "new",
+    eventType: "售后反馈 / 复购判断",
+    summary: "从OTC订单生成复盘任务，先记录客户反馈、执行结果、责任归因和复购机会。",
+    customerFeedback: "",
+    rootCause: "",
+    actionPlan: "",
+    reorderSignal: "待判断",
+    createdAt: today,
+    closedAt: "",
+    score: {
+      customerValue: 4,
+      productFit: 4,
+      supplyPerformance: 3,
+      qualityPerformance: 3,
+      profitPerformance: 3,
+      paymentPerformance: 4,
+    },
+  };
+  if (existing) Object.assign(existing, record);
+  else rtrWorkspace.cases.unshift(record);
+  rtrWorkspace.activeCaseId = id;
+  rtrWorkspace.tags = rtrWorkspace.tags || {};
+  if (!rtrWorkspace.tags[`RTR:${id}`]) rtrWorkspace.tags[`RTR:${id}`] = ["客户回访", "进入复盘"];
+  saveRtrWorkspace();
+}
+
+function applyRtrDemo() {
+  createRtrCaseFromOtc();
+  const record = getActiveRtrCase();
+  if (!record) return;
+  record.status = "handling";
+  record.eventType = "交期反馈 + 复购机会";
+  record.customerFeedback = "客户认可面料手感和颜色，但希望下次订单交期更稳定，并要求提前确认色卡库存。";
+  record.rootCause = "首单阶段色卡和散剪准备占用时间，生产排期确认偏晚；责任涉及销售前置确认、产品资料准备和供应商排产反馈。";
+  record.actionPlan = "建立色卡库存提醒；报价时同步交期风险；下次复购前先确认供应商排期和付款节点。";
+  record.reorderSignal = "可开发复购";
+  record.score = {
+    customerValue: 5,
+    productFit: 4,
+    supplyPerformance: 3,
+    qualityPerformance: 4,
+    profitPerformance: 3,
+    paymentPerformance: 4,
+  };
+  rtrWorkspace.tags[`RTR:${record.id}`] = ["销售", "产品", "供应商", "交期异常", "颜色/手感", "客户回访", "复购开发"];
+  rtrWorkspace.tagNotes[`RTR:${record.id}`] = "示例：客户整体满意，但复购前要把色卡库存、交期和付款节点前置确认。";
+  saveRtrWorkspace();
+}
+
+function getRtrMetrics() {
+  const cases = rtrWorkspace.cases;
+  const open = cases.filter((item) => !["closed", "reorder"].includes(item.status)).length;
+  const reorder = cases.filter((item) => item.status === "reorder" || /复购|可开发/.test(item.reorderSignal || "")).length;
+  const responsibilityTags = cases.flatMap((item) => getScopeTags(`RTR:${item.id}`)).filter((tag) => CRM_TAG_GROUPS.responsibility.tags.includes(tag));
+  return {
+    total: cases.length,
+    open,
+    reorder,
+    responsibility: [...new Set(responsibilityTags)].length,
+  };
+}
+
+function renderRtrSourcePanel(record) {
+  const otc = getActiveOtcRecord();
+  const snap = getLtoHandoverSnapshot();
+  return `
+    <section class="otc-panel rtr-source-panel">
+      <div class="otc-panel-head">
+        <div>
+          <span>From LTO / OTC</span>
+          <h3>订单复盘资料包</h3>
+          <p>LTO的客户、产品、报价、风险信息和OTC的生产、质检、出货、收款状态会汇总到RTR，避免售后复盘变成孤立记录。</p>
+        </div>
+        <button class="primary-action" type="button" data-rtr-action="from-otc">从 OTC 生成复盘</button>
+      </div>
+      <div class="otc-handover-grid">
+        ${[
+          ["客户", otc?.customerName || snap.customerName],
+          ["订单", otc?.id || snap.contractNo],
+          ["产品", otc?.product || snap.product],
+          ["OTC状态", otc ? `${otc.currentStage} / ${otc.health}` : "待接收OTC"],
+          ["回款", otc?.arAmount || snap.payment],
+          ["交付", otc?.dueDate || snap.deliveryDate],
+          ["RTR案例", record?.id || "待生成"],
+          ["复购判断", record?.reorderSignal || "待判断"],
+        ]
+          .map(([label, value]) => `<article><span>${escapeHtml(label)}</span><strong>${escapeHtml(value || "待补")}</strong></article>`)
+          .join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderRtrBoard() {
+  return `
+    <section class="otc-panel rtr-board-panel">
+      <div class="otc-panel-head">
+        <div>
+          <span>Kanban</span>
+          <h3>售后复盘与复购看板</h3>
+          <p>用状态看板跟踪客户反馈、处理动作、关闭确认和复购开发，标签负责沉淀可统计原因。</p>
+        </div>
+      </div>
+      <div class="otc-kanban rtr-kanban">
+        ${RTR_STATUS_COLUMNS.map((column) => {
+          const records = rtrWorkspace.cases.filter((item) => item.status === column.id);
+          return `
+            <section class="otc-kanban-column" style="--stage-color:${column.color}">
+              <h4>${escapeHtml(column.title)}<span>${records.length}</span></h4>
+              ${records.length
+                ? records
+                    .map(
+                      (record) => `
+                        <button type="button" class="otc-order-card ${record.id === rtrWorkspace.activeCaseId ? "active" : ""}" data-rtr-action="select-case" data-case-id="${escapeHtml(record.id)}">
+                          <strong>${escapeHtml(record.customerName || record.id)}</strong>
+                          <span>${escapeHtml(record.eventType || record.product)}</span>
+                          <em>${escapeHtml(record.reorderSignal || "待判断")}</em>
+                        </button>
+                      `
+                    )
+                    .join("")
+                : `<p class="otc-empty">暂无记录</p>`}
+            </section>
+          `;
+        }).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderRtrScorecard(record) {
+  if (!record) return "";
+  return `
+    <section class="otc-panel rtr-score-panel">
+      <div class="otc-panel-head">
+        <div>
+          <span>Review</span>
+          <h3>复盘评分</h3>
+          <p>先用1-5分做轻量判断，后续进入CRM后可以按这些维度做客户/产品/供应链画像。</p>
+        </div>
+      </div>
+      <div class="rtr-score-grid">
+        ${RTR_SCORE_ITEMS.map(([key, label]) => {
+          const value = Number(record.score?.[key] || 3);
+          return `
+            <label>
+              <span>${escapeHtml(label)}</span>
+              <input type="range" min="1" max="5" value="${value}" data-rtr-score="${key}" />
+              <b>${value}/5</b>
+            </label>
+          `;
+        }).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderRtrEntryForm(record) {
+  if (!record) {
+    return `<section class="otc-panel"><h3>RTR 数据录入</h3><p class="otc-empty">先从OTC生成复盘记录或载入RTR示例。</p></section>`;
+  }
+  return `
+    <section class="otc-panel rtr-entry-panel">
+      <div class="otc-panel-head">
+        <div>
+          <span>Data Entry</span>
+          <h3>RTR 数据录入</h3>
+          <p>主表单只保留复盘最小字段；责任、问题和动作尽量用标签选择，详细说明写进弹窗或备注。</p>
+        </div>
+      </div>
+      <div class="otc-entry-grid">
+        ${[
+          ["owner", "负责人", "销售 / 产品 / 品控 / 跟单"],
+          ["status", "当前状态", "new / handling / confirming / closed / reorder"],
+          ["eventType", "事件类型", "质量 / 交期 / 回款 / 复购"],
+          ["reorderSignal", "复购信号", "待判断 / 可开发复购 / 暂不复购"],
+          ["closedAt", "关闭日期", "YYYY-MM-DD"],
+        ]
+          .map(
+            ([key, label, placeholder]) => `
+              <label>
+                <span>${escapeHtml(label)}</span>
+                <input data-rtr-record="${escapeHtml(key)}" value="${escapeHtml(record[key] || "")}" placeholder="${escapeHtml(placeholder)}" />
+              </label>
+            `
+          )
+          .join("")}
+        <label class="wide">
+          <span>客户反馈摘要</span>
+          <textarea data-rtr-record="customerFeedback" rows="4" placeholder="客户对质量、交期、服务、价格、付款、复购意愿的反馈">${escapeHtml(record.customerFeedback || "")}</textarea>
+        </label>
+        <label class="wide">
+          <span>根因判断 / 责任归因说明</span>
+          <textarea data-rtr-record="rootCause" rows="4" placeholder="用标签先分类，这里写具体判断依据">${escapeHtml(record.rootCause || "")}</textarea>
+        </label>
+        <label class="wide">
+          <span>改进动作 / 复购计划</span>
+          <textarea data-rtr-record="actionPlan" rows="4" placeholder="记录补救动作、流程改进、下次复购前置条件">${escapeHtml(record.actionPlan || "")}</textarea>
+        </label>
+      </div>
+      <div class="lead-actions">
+        <button class="secondary-action" type="button" data-rtr-action="build-reorder">生成复购线索草稿</button>
+      </div>
+      ${rtrWorkspace.reorderDraft ? `<textarea readonly class="llm-payload-preview" rows="5">${escapeHtml(rtrWorkspace.reorderDraft)}</textarea>` : ""}
+    </section>
+  `;
+}
+
+function buildRtrReorderDraft() {
+  const record = getActiveRtrCase();
+  if (!record) return;
+  rtrWorkspace.reorderDraft = [
+    `复购线索来源：RTR ${record.id}`,
+    `客户：${record.customerName || "待补"}`,
+    `产品：${record.product || "待补"}`,
+    `复购判断：${record.reorderSignal || "待判断"}`,
+    `重点标签：${getScopeTags(`RTR:${record.id}`).join(" / ") || "待选择"}`,
+    `前置动作：${record.actionPlan || "待补"}`,
+  ].join("\n");
+  saveRtrWorkspace();
+}
+
+function renderRtrTool() {
+  if (!rtrTool) return;
+  const record = getActiveRtrCase();
+  const metrics = getRtrMetrics();
+  rtrTool.innerHTML = `
+    <section class="otc-workspace rtr-workspace">
+      <div class="lead-command rtr-command">
+        <div>
+          <span class="section-kicker">RTR Review Tower</span>
+          <h2>RTR 售后复盘与复购工作台</h2>
+          <p>承接LTO和OTC结果，把客户反馈、责任归因、问题类型、改进动作和复购机会沉淀成CRM可用标签与记录。</p>
+          <div class="workspace-actions">
+            <button class="primary-action" type="button" data-rtr-action="from-otc">从 OTC 生成复盘</button>
+            <button class="secondary-action" type="button" data-rtr-action="demo">载入 RTR 示例</button>
+            <button class="secondary-action" type="button" data-rtr-action="clear">清空 RTR</button>
+          </div>
+        </div>
+        <div class="lead-metrics" aria-label="RTR 指标">
+          <div><b>${metrics.total}</b><span>复盘记录</span></div>
+          <div><b>${metrics.open}</b><span>待关闭</span></div>
+          <div><b>${metrics.responsibility}</b><span>归因类</span></div>
+          <div><b>${metrics.reorder}</b><span>复购机会</span></div>
+        </div>
+      </div>
+      ${renderRtrSourcePanel(record)}
+      ${renderCrmTagPanel(`RTR:${record?.id || "draft"}`, CRM_TAG_GROUPS_BY_MODULE.RTR, "RTR CRM标签 / 责任与复购分类")}
+      ${renderRtrBoard()}
+      ${renderRtrScorecard(record)}
+      ${renderRtrEntryForm(record)}
     </section>
   `;
 }
@@ -4301,6 +4793,7 @@ function startTimer() {
 function renderAll() {
   renderLeadTool();
   renderOtcTool();
+  renderRtrTool();
   renderFlow();
   renderDetail();
   renderStageSummary();
@@ -4334,6 +4827,27 @@ document.addEventListener("click", (event) => {
       view.classList.toggle("active", view.id === tabButton.dataset.tabTarget);
     });
     if (tabButton.dataset.tabTarget === "tab-otc") renderOtcTool();
+    if (tabButton.dataset.tabTarget === "tab-rtr") renderRtrTool();
+    return;
+  }
+
+  const crmTagButton = event.target.closest("[data-crm-tag]");
+  if (crmTagButton) {
+    toggleScopeTag(crmTagButton.dataset.crmScope, crmTagButton.dataset.crmTag);
+    renderAll();
+    return;
+  }
+
+  const tagNoteButton = event.target.closest("[data-tag-note]");
+  if (tagNoteButton) {
+    activeTagNoteScope = tagNoteButton.dataset.tagNote;
+    renderAll();
+    return;
+  }
+
+  if (event.target.closest("[data-crm-tag-close]")) {
+    activeTagNoteScope = "";
+    renderAll();
     return;
   }
 
@@ -4351,6 +4865,24 @@ document.addEventListener("click", (event) => {
       saveOtcWorkspace();
     }
     renderOtcTool();
+    return;
+  }
+
+  const rtrAction = event.target.closest("[data-rtr-action]");
+  if (rtrAction) {
+    const action = rtrAction.dataset.rtrAction;
+    if (action === "from-otc") createRtrCaseFromOtc();
+    if (action === "demo") applyRtrDemo();
+    if (action === "clear") {
+      rtrWorkspace = normalizeRtrWorkspace({});
+      saveRtrWorkspace();
+    }
+    if (action === "select-case") {
+      rtrWorkspace.activeCaseId = rtrAction.dataset.caseId;
+      saveRtrWorkspace();
+    }
+    if (action === "build-reorder") buildRtrReorderDraft();
+    renderRtrTool();
     return;
   }
 
@@ -4494,6 +5026,12 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("input", (event) => {
+  const crmNoteInput = event.target.closest("[data-crm-note-input]");
+  if (crmNoteInput) {
+    setScopeTagNote(crmNoteInput.dataset.crmNoteInput, crmNoteInput.value);
+    return;
+  }
+
   const stepField = event.target.closest("[data-step-field]");
   if (stepField) {
     const stepId = stepField.dataset.stepId;
@@ -4528,6 +5066,28 @@ document.addEventListener("input", (event) => {
       record.stageStatus = record.stageStatus || {};
       record.stageStatus[otcStageInput.dataset.otcStageStatus] = otcStageInput.value;
       saveOtcWorkspace();
+    }
+    return;
+  }
+
+  const rtrRecordInput = event.target.closest("[data-rtr-record]");
+  if (rtrRecordInput) {
+    const record = getActiveRtrCase();
+    if (record) {
+      record[rtrRecordInput.dataset.rtrRecord] = rtrRecordInput.value;
+      saveRtrWorkspace();
+    }
+    return;
+  }
+
+  const rtrScoreInput = event.target.closest("[data-rtr-score]");
+  if (rtrScoreInput) {
+    const record = getActiveRtrCase();
+    if (record) {
+      record.score = record.score || {};
+      record.score[rtrScoreInput.dataset.rtrScore] = Number(rtrScoreInput.value);
+      saveRtrWorkspace();
+      renderRtrTool();
     }
     return;
   }
